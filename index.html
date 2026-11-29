@@ -3,596 +3,123 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080d19">
 <title>NEXUS NX1</title>
-
 <style>
-:root {
-  --bg: #080d19;
-  --panel: #101a2b;
-  --panel2: #152238;
-  --border: #263650;
-  --blue: #4778d9;
-  --blue2: #75a4ff;
-  --text: #edf3ff;
-  --muted: #8c9bb3;
-  --green: #55d6a0;
+:root{
+  --bg:#080d19;--panel:#101a2b;--panel2:#17263c;
+  --border:#293b56;--blue:#4778d9;--blue2:#83aaff;
+  --text:#edf3ff;--muted:#91a1b9;--green:#55d6a0;
 }
-
-* { box-sizing: border-box; }
-
-body {
-  margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: "Segoe UI", Arial, sans-serif;
-  min-height: 100vh;
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+font-family:Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--blue2);outline-offset:3px}
+.hidden{display:none!important}
+.brand{font-weight:900;letter-spacing:3px;font-size:23px}
+.brand span{color:var(--blue2)}
+.eyebrow{font-size:10px;letter-spacing:3px;color:var(--blue2);font-weight:700}
+.muted{color:var(--muted)}
+.primary{border:0;background:var(--blue);color:white;padding:12px 18px;border-radius:6px;font-weight:700}
+.primary:hover{background:#5d8ce9}
+.small-btn{border:1px solid var(--border);background:var(--panel2);color:white;border-radius:6px;padding:9px 12px}
+#boot{position:fixed;inset:0;z-index:100;background:#050914;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px}
+.boot-logo{font-size:65px;font-weight:900;letter-spacing:9px}
+.boot-logo span{color:var(--blue2)}
+.boot-sub{color:#8294b3;letter-spacing:4px;font-size:11px}
+.boot-line{width:180px;height:3px;background:#18243a;overflow:hidden;margin-top:15px}
+.boot-line:after{content:"";display:block;width:45%;height:100%;background:var(--blue2);animation:load 1.2s infinite}
+@keyframes load{from{transform:translateX(-110%)}to{transform:translateX(240%)}}
+#profileScreen{min-height:100vh;display:grid;place-items:center;padding:20px;background:radial-gradient(ellipse at 50% 10%,#19345c,transparent 55%),var(--bg)}
+.profile-box{width:100%;max-width:430px;padding:32px;background:var(--panel);border:1px solid var(--border);border-radius:12px}
+.profile-box h1{margin:25px 0 8px}
+.field{display:block;margin-top:18px;font-size:13px}
+.field input,.search{display:block;width:100%;margin-top:8px;padding:13px;border:1px solid var(--border);border-radius:7px;color:white;background:#091322}
+.profile-box .primary{width:100%;margin-top:22px}
+.avatar-choices{display:flex;gap:10px;margin-top:12px}
+.avatar-choice{width:48px;height:48px;border-radius:8px;border:1px solid var(--border);background:#1a2c48;color:white;font-size:22px}
+.avatar-choice.selected{border:2px solid var(--blue2)}
+.notice{color:#b2c1d7;background:#111e31;border:1px solid var(--border);border-radius:8px;padding:13px;font-size:12px;line-height:1.6;margin-top:20px}
+.topbar{height:68px;padding:0 26px;display:flex;align-items:center;justify-content:space-between;background:#0c1423;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:20}
+.top-left,.top-right{display:flex;align-items:center;gap:18px}
+.generation{color:var(--muted);font-size:10px;letter-spacing:2px;border-left:1px solid var(--border);padding-left:18px}
+.user-button{display:flex;align-items:center;gap:10px;background:none;color:white;border:0}
+.avatar{width:36px;height:36px;display:grid;place-items:center;border-radius:8px;background:#1e3760;font-size:20px}
+.layout{display:grid;grid-template-columns:210px minmax(0,1fr);min-height:calc(100vh - 68px)}
+.sidebar{background:#0c1423;border-right:1px solid var(--border);padding:22px 12px}
+.nav-label{font-size:10px;color:#71829d;letter-spacing:2px;padding:12px}
+.nav-btn{width:100%;display:flex;align-items:center;gap:13px;border:0;color:#adbbd0;background:transparent;padding:12px;border-radius:7px;margin:3px 0;text-align:left}
+.nav-btn:hover,.nav-btn.active{background:#1a2b46;color:white}
+.nav-btn.active{box-shadow:inset 3px 0 var(--blue2)}
+.nav-icon{width:22px;text-align:center;color:var(--blue2)}
+.content{max-width:1450px;width:100%;margin:auto;padding:30px;min-width:0}
+.page{display:none}.page.active{display:block}
+.hero{min-height:270px;padding:34px;display:flex;align-items:center;position:relative;overflow:hidden;border:1px solid #304c75;border-radius:12px;background:radial-gradient(circle at 80% 40%,#315d9c,transparent 32%),linear-gradient(110deg,#142b4a,#101a2b 70%)}
+.hero:after{content:"NX";position:absolute;right:8%;top:50%;transform:translateY(-50%);font-size:clamp(120px,22vw,240px);font-weight:900;color:#ffffff0b;pointer-events:none}
+.hero-content{position:relative;z-index:1;max-width:520px}
+.hero h1{font-size:clamp(30px,5vw,48px);margin:12px 0}
+.hero p{color:#b5c6df;line-height:1.7}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px}
+.section-title h2{font-size:17px;margin:0}
+.text-button{background:none;border:0;color:var(--blue2);font-size:12px}
+.page-heading{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:20px}
+.page-heading h1{font-size:28px;margin:7px 0}
+.search{max-width:330px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.chip{border:1px solid var(--border);background:#111e31;color:#b5c4da;border-radius:20px;padding:8px 14px;font-size:12px}
+.chip.active{background:#254779;color:white;border-color:var(--blue)}
+.game-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(195px,1fr));gap:16px}
+.game-card{overflow:hidden;min-width:0;background:var(--panel);border:1px solid var(--border);border-radius:9px;transition:border-color .15s}
+.game-card:hover{border-color:#759de1}
+.game-art{height:135px;position:relative;overflow:hidden;background-size:cover;background-position:center;cursor:pointer}
+.game-art:after{content:"NEXUS NX1";position:absolute;bottom:9px;left:12px;color:#ffffffbb;font-size:9px;letter-spacing:3px;font-weight:bold}
+.game-info{padding:13px}
+.game-info h3{margin:0 0 7px;font-size:15px}
+.game-info p{font-size:12px;color:var(--muted);margin:0 0 12px}
+.game-actions{display:flex;gap:7px}
+.game-actions button{flex:1;font-size:12px}
+.empty{padding:35px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:9px;grid-column:1/-1}
+#gameDetails{position:fixed;inset:0;z-index:150;overflow-y:auto;background:var(--bg)}
+.details-cover{min-height:410px;padding:35px;display:flex;flex-direction:column;justify-content:end;position:relative;background-position:center;background-size:cover}
+.details-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#080d19 0%,#080d19dc 28%,#080d1940 100%)}
+.details-content{position:relative;z-index:1;max-width:850px}
+.details-content h1{font-size:clamp(35px,6vw,60px);margin:12px 0}
+.details-content p{color:#c5d1e4}
+.close-details{position:absolute;top:20px;left:25px;z-index:3;background:#101a2bcc;border:1px solid #ffffff55;color:white;padding:11px 17px;border-radius:7px}
+.details-body{max-width:950px;padding:30px 35px}
+.details-body p{color:var(--muted);line-height:1.8}
+.info-panel{padding:22px;border:1px solid var(--border);border-radius:9px;background:var(--panel);margin-bottom:15px}
+.info-panel h3{margin-top:0}
+.profile-large{display:flex;align-items:center;gap:18px;padding:24px;background:linear-gradient(120deg,#182f50,#101a2b);border:1px solid var(--border);border-radius:10px;margin:20px 0}
+.profile-large .avatar{width:65px;height:65px;font-size:30px}
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:18px;background:var(--panel);border:1px solid var(--border);border-radius:8px}
+.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:var(--muted)}
+.setting-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:16px 0;border-bottom:1px solid var(--border)}
+.toggle{width:43px;height:24px;border:0;border-radius:20px;background:#33445d;position:relative}
+.toggle:after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;top:4px;left:4px;background:white;transition:transform .15s}
+.toggle.on{background:var(--blue)}.toggle.on:after{transform:translateX(19px)}
+.toast{position:fixed;bottom:22px;right:22px;z-index:200;padding:13px 18px;background:#1b3455;border:1px solid #527bb7;border-radius:8px;box-shadow:0 10px 35px #0008;font-size:13px}
+footer{text-align:center;color:#63738c;font-size:11px;padding:35px 0 10px}
+body.low-performance *{animation:none!important;transition:none!important}
+body.low-performance .game-card:hover{transform:none}
+@media(max-width:850px){
+.layout{grid-template-columns:62px minmax(0,1fr)}
+.sidebar{padding:18px 6px}.nav-btn{justify-content:center;padding:13px 4px;font-size:0}.nav-icon{font-size:19px}.nav-label{display:none}
+.content{padding:20px}
 }
-
-button, input, select { font: inherit; }
-button { cursor: pointer; }
-
-button:focus-visible, input:focus-visible {
-  outline: 2px solid var(--blue2);
-  outline-offset: 3px;
-}
-
-.hidden { display: none !important; }
-
-#boot {
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  background: #050914;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 15px;
-}
-
-.boot-logo {
-  font-size: 64px;
-  font-weight: 900;
-  letter-spacing: 9px;
-  color: #eaf1ff;
-}
-
-.boot-logo span { color: var(--blue2); }
-
-.boot-sub {
-  color: #7e91b2;
-  letter-spacing: 5px;
-  font-size: 11px;
-}
-
-.boot-line {
-  width: 180px;
-  height: 3px;
-  background: #18243a;
-  margin-top: 20px;
-  overflow: hidden;
-}
-
-.boot-line::after {
-  content: "";
-  display: block;
-  height: 100%;
-  width: 45%;
-  background: var(--blue2);
-  animation: loading 1.2s infinite;
-}
-
-@keyframes loading {
-  from { transform: translateX(-110%); }
-  to { transform: translateX(240%); }
-}
-
-#profileScreen {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background:
-    radial-gradient(ellipse at 50% 10%, #19345c 0%, transparent 55%),
-    var(--bg);
-}
-
-.profile-box {
-  width: 100%;
-  max-width: 430px;
-  padding: 35px;
-  background: rgba(16,26,43,.96);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 25px 80px #0008;
-}
-
-.brand {
-  font-weight: 900;
-  letter-spacing: 3px;
-  font-size: 24px;
-}
-
-.brand span { color: var(--blue2); }
-
-.eyebrow {
-  color: var(--blue2);
-  font-size: 10px;
-  letter-spacing: 3px;
-  font-weight: 700;
-  text-transform: uppercase;
-}
-
-.profile-box h1 { margin: 25px 0 8px; }
-.muted { color: var(--muted); }
-
-.field {
-  display: block;
-  margin-top: 18px;
-  color: #cbd8ed;
-  font-size: 13px;
-}
-
-.field input {
-  display: block;
-  width: 100%;
-  margin-top: 8px;
-  padding: 13px;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  color: white;
-  background: #091322;
-}
-
-.primary {
-  border: 0;
-  background: var(--blue);
-  color: white;
-  padding: 12px 18px;
-  border-radius: 7px;
-  font-weight: 700;
-  transition: background .15s;
-}
-
-.primary:hover { background: #5d8ce9; }
-
-.profile-box .primary {
-  width: 100%;
-  margin-top: 22px;
-}
-
-.avatar-choices {
-  display: flex;
-  gap: 10px;
-  margin-top: 12px;
-}
-
-.avatar-choice {
-  width: 48px;
-  height: 48px;
-  border-radius: 8px;
-  border: 1px solid var(--border);
-  background: #1a2c48;
-  color: white;
-  font-size: 22px;
-}
-
-.avatar-choice.selected {
-  border: 2px solid var(--blue2);
-  background: #294b80;
-}
-
-#app { min-height: 100vh; }
-
-.topbar {
-  height: 68px;
-  padding: 0 28px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background: #0c1423;
-  border-bottom: 1px solid var(--border);
-  position: sticky;
-  top: 0;
-  z-index: 20;
-}
-
-.top-left, .top-right {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-}
-
-.generation {
-  color: var(--muted);
-  font-size: 10px;
-  letter-spacing: 2px;
-  border-left: 1px solid var(--border);
-  padding-left: 18px;
-}
-
-.user-button {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: transparent;
-  color: var(--text);
-  border: 0;
-}
-
-.avatar {
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
-  border-radius: 8px;
-  background: #1e3760;
-  font-size: 18px;
-}
-
-.layout {
-  display: grid;
-  grid-template-columns: 215px minmax(0,1fr);
-  min-height: calc(100vh - 68px);
-}
-
-.sidebar {
-  background: #0c1423;
-  border-right: 1px solid var(--border);
-  padding: 24px 13px;
-}
-
-.nav-label {
-  color: #71829d;
-  font-size: 10px;
-  letter-spacing: 2px;
-  padding: 10px 12px;
-}
-
-.nav-btn {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  border: 0;
-  color: #aebbd0;
-  background: transparent;
-  padding: 12px;
-  margin: 3px 0;
-  border-radius: 7px;
-  text-align: left;
-}
-
-.nav-btn:hover, .nav-btn.active {
-  color: white;
-  background: #1a2b46;
-}
-
-.nav-btn.active { box-shadow: inset 3px 0 var(--blue2); }
-
-.nav-icon {
-  width: 22px;
-  text-align: center;
-  color: var(--blue2);
-}
-
-.sidebar-bottom {
-  margin-top: 45px;
-  border-top: 1px solid var(--border);
-  padding-top: 15px;
-}
-
-.content {
-  width: 100%;
-  max-width: 1450px;
-  margin: 0 auto;
-  padding: 32px;
-  min-width: 0;
-}
-
-.page { display: none; }
-.page.active { display: block; }
-
-.page-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: 15px;
-  margin-bottom: 25px;
-}
-
-.page-heading h1 {
-  margin: 5px 0;
-  font-size: 27px;
-}
-
-.hero {
-  min-height: 280px;
-  border: 1px solid #304c75;
-  border-radius: 12px;
-  overflow: hidden;
-  padding: 35px;
-  display: flex;
-  align-items: center;
-  position: relative;
-  background:
-    radial-gradient(circle at 80% 40%, #315d9c 0%, transparent 32%),
-    linear-gradient(110deg, #142b4a, #101a2b 70%);
-}
-
-.hero::after {
-  content: "NX";
-  position: absolute;
-  right: 8%;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: clamp(110px, 20vw, 230px);
-  font-weight: 900;
-  letter-spacing: -15px;
-  color: #ffffff0b;
-  pointer-events: none;
-}
-
-.hero-content { position: relative; z-index: 1; max-width: 520px; }
-.hero h1 { font-size: clamp(30px, 5vw, 48px); margin: 12px 0; }
-.hero p { color: #b5c6df; line-height: 1.7; max-width: 440px; }
-
-.section-title {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin: 32px 0 16px;
-}
-
-.section-title h2 { font-size: 17px; margin: 0; }
-
-.text-button {
-  color: var(--blue2);
-  background: none;
-  border: 0;
-  font-size: 12px;
-}
-
-.game-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(190px,1fr));
-  gap: 16px;
-}
-
-.game-card {
-  min-width: 0;
-  overflow: hidden;
-  border-radius: 9px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  transition: border-color .15s, transform .15s;
-}
-
-.game-card:hover {
-  border-color: #648fd2;
-  transform: translateY(-2px);
-}
-
-.game-art {
-  height: 125px;
-  display: grid;
-  place-items: center;
-  font-size: 42px;
-  font-weight: 900;
-  color: #ffffffcc;
-  background: linear-gradient(135deg,#234a79,#101b30);
-}
-
-.art-green { background: linear-gradient(135deg,#17634d,#102a2d); }
-.art-purple { background: linear-gradient(135deg,#523e80,#1d1b3b); }
-.art-red { background: linear-gradient(135deg,#803c4b,#2b1b32); }
-.art-silver { background: linear-gradient(135deg,#58677b,#202b3c); }
-.art-blue { background: linear-gradient(135deg,#245b9b,#14213e); }
-
-.game-info { padding: 14px; }
-.game-info h3 { margin: 0 0 7px; font-size: 15px; }
-.game-info p { color: var(--muted); font-size: 12px; margin: 0 0 13px; }
-
-.game-actions {
-  display: flex;
-  gap: 7px;
-}
-
-.game-actions button { flex: 1; }
-
-.small-btn {
-  border: 1px solid var(--border);
-  background: #17263c;
-  color: #d8e5fa;
-  border-radius: 6px;
-  padding: 9px 10px;
-  font-size: 12px;
-}
-
-.small-btn:hover { background: #243b5e; }
-
-.search {
-  width: min(100%,330px);
-  padding: 11px 13px;
-  color: white;
-  background: #0c1728;
-  border: 1px solid var(--border);
-  border-radius: 7px;
-}
-
-.chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin: 18px 0;
-}
-
-.chip {
-  border: 1px solid var(--border);
-  background: #111e31;
-  color: #aebbd0;
-  border-radius: 20px;
-  padding: 8px 14px;
-  font-size: 12px;
-}
-
-.chip.active {
-  color: white;
-  background: #254779;
-  border-color: #4778d9;
-}
-
-.info-panel {
-  padding: 22px;
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  background: var(--panel);
-  margin-bottom: 16px;
-}
-
-.info-panel h2, .info-panel h3 { margin-top: 0; }
-
-.profile-large {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-  padding: 25px;
-  background: linear-gradient(120deg,#182f50,#101a2b);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  margin-bottom: 20px;
-}
-
-.profile-large .avatar { width: 65px; height: 65px; font-size: 30px; }
-
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(3,1fr);
-  gap: 12px;
-}
-
-.stat {
-  padding: 18px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-
-.stat strong { display: block; font-size: 24px; margin-bottom: 5px; }
-.stat span { color: var(--muted); font-size: 12px; }
-
-.setting-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 20px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.setting-row:last-child { border-bottom: 0; }
-
-.toggle {
-  width: 43px;
-  height: 24px;
-  border: 0;
-  border-radius: 20px;
-  background: #33445d;
-  position: relative;
-}
-
-.toggle::after {
-  content: "";
-  position: absolute;
-  width: 16px;
-  height: 16px;
-  border-radius: 50%;
-  top: 4px;
-  left: 4px;
-  background: white;
-  transition: transform .15s;
-}
-
-.toggle.on { background: var(--blue); }
-.toggle.on::after { transform: translateX(19px); }
-
-.notice {
-  color: #aebbd0;
-  background: #111e31;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 13px 15px;
-  font-size: 12px;
-  line-height: 1.6;
-  margin-top: 20px;
-}
-
-.toast {
-  position: fixed;
-  bottom: 22px;
-  right: 22px;
-  z-index: 200;
-  padding: 13px 18px;
-  background: #1b3455;
-  border: 1px solid #527bb7;
-  border-radius: 8px;
-  box-shadow: 0 10px 35px #0008;
-  font-size: 13px;
-}
-
-.empty {
-  padding: 35px;
-  text-align: center;
-  color: var(--muted);
-  border: 1px dashed var(--border);
-  border-radius: 9px;
-  grid-column: 1/-1;
-}
-
-footer {
-  color: #63738c;
-  font-size: 11px;
-  padding: 35px 0 10px;
-  text-align: center;
-}
-
-body.low-performance * {
-  animation: none !important;
-  transition: none !important;
-}
-
-body.low-performance .game-card:hover {
-  transform: none;
-}
-
-@media(max-width:850px) {
-  .layout { grid-template-columns: 65px minmax(0,1fr); }
-  .sidebar { padding: 18px 7px; }
-  .nav-btn { justify-content: center; padding: 13px 4px; font-size: 0; }
-  .nav-icon { font-size: 19px; }
-  .nav-label { display: none; }
-  .sidebar-bottom { margin-top: 25px; }
-  .content { padding: 22px; }
-}
-
-@media(max-width:560px) {
-  .topbar { padding: 0 13px; }
-  .generation { display: none; }
-  .content { padding: 16px; }
-  .hero { padding: 23px; min-height: 250px; }
-  .game-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
-  .game-art { height: 95px; }
-  .game-info { padding: 10px; }
-  .game-actions { flex-direction: column; }
-  .stat-grid { grid-template-columns: 1fr; }
-  .profile-box { padding: 25px; }
-  .page-heading { align-items: start; flex-direction: column; }
+@media(max-width:560px){
+.topbar{padding:0 12px}.generation{display:none}.content{padding:15px}
+.game-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.game-art{height:105px}.game-info{padding:10px}.game-actions{flex-direction:column}
+.details-cover{min-height:330px;padding:22px}.details-body{padding:22px}
+.stat-grid{grid-template-columns:1fr}.page-heading{align-items:start;flex-direction:column}
 }
 </style>
 </head>
-
 <body>
 
 <div id="boot">
@@ -608,14 +135,10 @@ body.low-performance .game-card:hover {
     <div class="eyebrow" style="margin-top:28px">PRIMEIRA GERAÇÃO</div>
     <h1>Bem-vindo ao NX1</h1>
     <p class="muted">Crie seu perfil de jogador para começar.</p>
-
     <form id="profileForm">
-      <label class="field">
-        Nome de jogador
-        <input id="playerName" maxlength="18" minlength="2"
-          placeholder="Ex.: NexusPlayer" required autocomplete="nickname">
+      <label class="field">Nome de jogador
+        <input id="playerName" maxlength="18" minlength="2" required placeholder="Ex.: NexusPlayer">
       </label>
-
       <div class="field">Escolha seu avatar</div>
       <div class="avatar-choices">
         <button type="button" class="avatar-choice selected" data-avatar="◈">◈</button>
@@ -623,653 +146,369 @@ body.low-performance .game-card:hover {
         <button type="button" class="avatar-choice" data-avatar="●">●</button>
         <button type="button" class="avatar-choice" data-avatar="▲">▲</button>
       </div>
-
-      <button class="primary" type="submit">CRIAR PERFIL</button>
+      <button class="primary" style="width:100%;margin-top:22px">CRIAR PERFIL</button>
     </form>
-
-    <div class="notice">
-      Este perfil fica salvo somente neste navegador e neste dispositivo.
-      Não é uma conta online.
-    </div>
+    <div class="notice">Seu perfil fica salvo somente neste navegador e dispositivo. Não é uma conta online.</div>
   </div>
 </section>
 
 <div id="app" class="hidden">
-  <header class="topbar">
-    <div class="top-left">
-      <div class="brand">NEXUS <span>NX1</span></div>
-      <div class="generation">DIGITAL CONSOLE · GEN 01</div>
-    </div>
-    <div class="top-right">
-      <button class="user-button" id="topProfile">
-        <span class="avatar" id="topAvatar">◈</span>
-        <span id="topName">Jogador</span>
-      </button>
-    </div>
-  </header>
-
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="nav-label">CONSOLE</div>
-      <button class="nav-btn active" data-page="home">
-        <span class="nav-icon">⌂</span> Início
-      </button>
-      <button class="nav-btn" data-page="store">
-        <span class="nav-icon">▦</span> NX Store
-      </button>
-      <button class="nav-btn" data-page="library">
-        <span class="nav-icon">▤</span> Biblioteca
-      </button>
-
-      <div class="nav-label" style="margin-top:25px">JOGADOR</div>
-      <button class="nav-btn" data-page="profile">
-        <span class="nav-icon">◉</span> Perfil
-      </button>
-      <button class="nav-btn" data-page="achievements">
-        <span class="nav-icon">◇</span> Conquistas
-      </button>
-
-      <div class="sidebar-bottom">
-        <div class="nav-label">SISTEMA</div>
-        <button class="nav-btn" data-page="settings">
-          <span class="nav-icon">⚙</span> Configurações
-        </button>
-      </div>
-    </aside>
-
-    <main class="content">
-
-      <section class="page active" id="page-home">
-        <div class="hero">
-          <div class="hero-content">
-            <div class="eyebrow">NEXUS DIGITAL ENTERTAINMENT</div>
-            <h1>O jogo começa aqui.</h1>
-            <p>Entre no universo NX1. Descubra jogos, explore sua biblioteca e construa sua jornada como jogador.</p>
-            <button class="primary" data-go="store">EXPLORAR JOGOS</button>
-          </div>
-        </div>
-
-        <div class="section-title">
-          <h2>Jogos em destaque</h2>
-          <button class="text-button" data-go="store">VER TODOS →</button>
-        </div>
-        <div class="game-grid" id="featuredGames"></div>
-
-        <div class="section-title">
-          <h2>Jogados recentemente</h2>
-          <button class="text-button" data-go="library">BIBLIOTECA →</button>
-        </div>
-        <div class="game-grid" id="recentGames"></div>
-      </section>
-
-      <section class="page" id="page-store">
-        <div class="page-heading">
-          <div>
-            <div class="eyebrow">DESCUBRA NOVOS JOGOS</div>
-            <h1>NX Store</h1>
-            <p class="muted">Jogos gratuitos disponíveis em seus sites oficiais.</p>
-          </div>
-          <input class="search" id="gameSearch" placeholder="Pesquisar jogos...">
-        </div>
-
-        <div class="chips" id="categories"></div>
-        <div class="game-grid" id="storeGames"></div>
-
-        <div class="notice">
-          Os jogos desta loja são serviços externos. O NX1 não é proprietário
-          deles. Ao selecionar "Jogar", você será encaminhado ao site oficial.
-          Disponibilidade, anúncios e requisitos dependem de cada desenvolvedor.
-        </div>
-      </section>
-
-      <section class="page" id="page-library">
-        <div class="page-heading">
-          <div>
-            <div class="eyebrow">SUA COLEÇÃO</div>
-            <h1>Biblioteca</h1>
-            <p class="muted">Seus jogos favoritos e acessados recentemente.</p>
-          </div>
-        </div>
-        <div class="section-title"><h2>Favoritos</h2></div>
-        <div class="game-grid" id="favoriteGames"></div>
-        <div class="section-title"><h2>Recentes</h2></div>
-        <div class="game-grid" id="libraryRecent"></div>
-      </section>
-
-      <section class="page" id="page-profile">
-        <div class="eyebrow">IDENTIDADE DO JOGADOR</div>
-        <h1>Meu perfil</h1>
-        <div class="profile-large">
-          <div class="avatar" id="profileAvatar">◈</div>
-          <div>
-            <h2 id="profileName" style="margin:0 0 5px">Jogador</h2>
-            <span class="muted">Jogador NX1 · Primeira geração</span>
-          </div>
-        </div>
-
-        <div class="info-panel">
-          <h3>Editar perfil</h3>
-          <label class="field">
-            Nome de jogador
-            <input id="editName" maxlength="18" minlength="2">
-          </label>
-          <button class="primary" id="saveName" style="margin-top:15px">SALVAR NOME</button>
-        </div>
-
-        <div class="stat-grid">
-          <div class="stat"><strong id="statPlayed">0</strong><span>Jogos acessados</span></div>
-          <div class="stat"><strong id="statFavorites">0</strong><span>Favoritos</span></div>
-          <div class="stat"><strong id="statAchievements">0</strong><span>Conquistas</span></div>
-        </div>
-      </section>
-
-      <section class="page" id="page-achievements">
-        <div class="eyebrow">PROGRESSO DO JOGADOR</div>
-        <h1>Conquistas</h1>
-        <p class="muted">Desbloqueie conquistas enquanto explora o NX1.</p>
-        <div id="achievementList"></div>
-      </section>
-
-      <section class="page" id="page-settings">
-        <div class="eyebrow">PERSONALIZE SEU CONSOLE</div>
-        <h1>Configurações</h1>
-        <div class="info-panel">
-          <div class="setting-row">
-            <div>
-              <strong>Modo de baixo desempenho</strong>
-              <div class="muted">Desativa transições e efeitos visuais.</div>
-            </div>
-            <button class="toggle" id="lowPerformance" aria-label="Alternar modo de baixo desempenho"></button>
-          </div>
-          <div class="setting-row">
-            <div>
-              <strong>Reduzir animações</strong>
-              <div class="muted">Reduz movimentos da interface.</div>
-            </div>
-            <button class="toggle" id="reducedMotion" aria-label="Alternar animações reduzidas"></button>
-          </div>
-        </div>
-
-        <div class="info-panel">
-          <h3>Dados locais</h3>
-          <p class="muted">Seu perfil, favoritos e histórico ficam salvos neste navegador.</p>
-          <button class="small-btn" id="resetData">APAGAR DADOS DO NX1</button>
-        </div>
-
-        <div class="info-panel">
-          <h3>Sobre o sistema</h3>
-          <p>NEXUS NX1 · Primeira geração</p>
-          <p class="muted">Versão 1.0 · Console digital para navegador</p>
-          <p class="muted">Desenvolvido como projeto da Nexus.</p>
-        </div>
-      </section>
-
-      <footer>NEXUS NX1 · DIGITAL GAMING EXPERIENCE</footer>
-    </main>
+<header class="topbar">
+  <div class="top-left">
+    <div class="brand">NEXUS <span>NX1</span></div>
+    <div class="generation">DIGITAL CONSOLE · GEN 01</div>
   </div>
+  <button class="user-button" id="topProfile">
+    <span class="avatar" id="topAvatar">◈</span><span id="topName">Jogador</span>
+  </button>
+</header>
+
+<div class="layout">
+<aside class="sidebar">
+  <div class="nav-label">CONSOLE</div>
+  <button class="nav-btn active" data-page="home"><span class="nav-icon">⌂</span>Início</button>
+  <button class="nav-btn" data-page="store"><span class="nav-icon">▦</span>NX Store</button>
+  <button class="nav-btn" data-page="library"><span class="nav-icon">▤</span>Biblioteca</button>
+  <div class="nav-label" style="margin-top:25px">JOGADOR</div>
+  <button class="nav-btn" data-page="profile"><span class="nav-icon">◉</span>Perfil</button>
+  <button class="nav-btn" data-page="achievements"><span class="nav-icon">◇</span>Conquistas</button>
+  <div class="nav-label" style="margin-top:25px">SISTEMA</div>
+  <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Configurações</button>
+</aside>
+
+<main class="content">
+<section class="page active" id="page-home">
+  <div class="hero">
+    <div class="hero-content">
+      <div class="eyebrow">NEXUS DIGITAL ENTERTAINMENT</div>
+      <h1>O jogo começa aqui.</h1>
+      <p>Descubra novos jogos, explore sua biblioteca e construa sua jornada no NX1.</p>
+      <button class="primary" data-go="store">EXPLORAR JOGOS</button>
+    </div>
+  </div>
+  <div class="section-title"><h2>Jogos em destaque</h2><button class="text-button" data-go="store">VER TODOS →</button></div>
+  <div class="game-grid" id="featuredGames"></div>
+  <div class="section-title"><h2>Jogados recentemente</h2><button class="text-button" data-go="library">BIBLIOTECA →</button></div>
+  <div class="game-grid" id="recentGames"></div>
+</section>
+
+<section class="page" id="page-store">
+  <div class="page-heading">
+    <div><div class="eyebrow">DESCUBRA NOVOS JOGOS</div><h1>NX Store</h1><p class="muted">Jogos gratuitos nos sites oficiais.</p></div>
+    <input class="search" id="gameSearch" placeholder="Pesquisar jogos...">
+  </div>
+  <div class="chips" id="categories"></div>
+  <div class="game-grid" id="storeGames"></div>
+  <div class="notice">Os jogos são serviços externos. A Nexus não é proprietária deles. Os botões abrem os sites oficiais; não há cópias ou downloads hospedados pelo NX1.</div>
+</section>
+
+<section class="page" id="page-library">
+  <div class="eyebrow">SUA COLEÇÃO</div><h1>Biblioteca</h1>
+  <div class="section-title"><h2>Favoritos</h2></div><div class="game-grid" id="favoriteGames"></div>
+  <div class="section-title"><h2>Recentes</h2></div><div class="game-grid" id="libraryRecent"></div>
+</section>
+
+<section class="page" id="page-profile">
+  <div class="eyebrow">IDENTIDADE DO JOGADOR</div><h1>Meu perfil</h1>
+  <div class="profile-large"><div class="avatar" id="profileAvatar">◈</div><div><h2 id="profileName"></h2><span class="muted">Jogador NX1 · Primeira geração</span></div></div>
+  <div class="info-panel">
+    <h3>Editar perfil</h3>
+    <label class="field">Nome de jogador<input id="editName" maxlength="18" minlength="2"></label>
+    <button class="primary" id="saveName" style="margin-top:15px">SALVAR NOME</button>
+  </div>
+  <div class="stat-grid">
+    <div class="stat"><strong id="statPlayed">0</strong><span>Jogos acessados</span></div>
+    <div class="stat"><strong id="statFavorites">0</strong><span>Favoritos</span></div>
+    <div class="stat"><strong id="statAchievements">0</strong><span>Conquistas</span></div>
+  </div>
+</section>
+
+<section class="page" id="page-achievements">
+  <div class="eyebrow">PROGRESSO DO JOGADOR</div><h1>Conquistas</h1><div id="achievementList"></div>
+</section>
+
+<section class="page" id="page-settings">
+  <div class="eyebrow">PERSONALIZE SEU CONSOLE</div><h1>Configurações</h1>
+  <div class="info-panel">
+    <div class="setting-row"><div><strong>Modo de baixo desempenho</strong><p class="muted">Desativa efeitos e transições.</p></div><button class="toggle" id="lowPerformance" aria-label="Modo de baixo desempenho"></button></div>
+    <div class="setting-row"><div><strong>Reduzir animações</strong><p class="muted">Reduz movimentos da interface.</p></div><button class="toggle" id="reducedMotion" aria-label="Reduzir animações"></button></div>
+  </div>
+  <div class="info-panel"><h3>Dados locais</h3><p class="muted">Perfil, favoritos e histórico ficam salvos neste navegador.</p><button class="small-btn" id="resetData">APAGAR DADOS DO NX1</button></div>
+  <div class="info-panel"><h3>Sobre o sistema</h3><p>NEXUS NX1 · Versão 1.1</p><p class="muted">Console digital para navegador.</p></div>
+</section>
+<footer>NEXUS NX1 · DIGITAL GAMING EXPERIENCE</footer>
+</main>
 </div>
+</div>
+
+<section id="gameDetails" class="hidden">
+  <div class="details-cover" id="detailsCover">
+    <button class="close-details" id="closeDetails">← VOLTAR</button>
+    <div class="details-content">
+      <div class="eyebrow">NEXUS NX1 · GAME STORE</div>
+      <h1 id="detailsName"></h1>
+      <p id="detailsCategory"></p>
+      <button class="primary" id="detailsPlay">JOGAR AGORA</button>
+    </div>
+  </div>
+  <div class="details-body">
+    <h2>Sobre o jogo</h2><p id="detailsDescription"></p>
+    <div class="info-panel"><strong>Desenvolvedor / serviço</strong><p id="detailsDeveloper"></p><strong>Disponibilidade</strong><p>Consulte o site oficial para conferir condições, recursos gratuitos e requisitos.</p></div>
+    <button class="small-btn" id="detailsFavorite">☆ ADICIONAR AOS FAVORITOS</button>
+  </div>
+</section>
 
 <div id="toast" class="toast hidden" role="status"></div>
 
 <script>
 "use strict";
 
-const STORAGE_KEY = "nexus_nx1_profile_v1";
-const SETTINGS_KEY = "nexus_nx1_settings_v1";
+const STORAGE_KEY="nexus_nx1_profile_v2";
+const SETTINGS_KEY="nexus_nx1_settings_v1";
 
-const games = [
-  {
-    id: "slither",
-    name: "Slither.io",
-    category: "Multiplayer",
-    description: "Controle uma serpente e cresça na arena.",
-    developer: "Lowtech Studios",
-    url: "https://slither.io/",
-    art: "S",
-    color: "art-green"
-  },
-  {
-    id: "agar",
-    name: "Agar.io",
-    category: "Multiplayer",
-    description: "Cresça e explore uma arena online.",
-    developer: "Miniclip",
-    url: "https://agar.io/",
-    art: "A",
-    color: "art-blue"
-  },
-  {
-    id: "2048",
-    name: "2048",
-    category: "Puzzle",
-    description: "Combine números e alcance 2048.",
-    developer: "Projeto original de 2048",
-    url: "https://play2048.co/",
-    art: "2048",
-    color: "art-silver"
-  },
-  {
-    id: "tetrio",
-    name: "TETR.IO",
-    category: "Clássicos",
-    description: "Quebra-cabeça de blocos com vários modos.",
-    developer: " osk ",
-    url: "https://tetr.io/",
-    art: "T",
-    color: "art-purple"
-  },
-  {
-    id: "lichess",
-    name: "Lichess",
-    category: "Estratégia",
-    description: "Jogue xadrez online gratuitamente.",
-    developer: "Lichess",
-    url: "https://lichess.org/",
-    art: "♟",
-    color: "art-green"
-  },
-  {
-    id: "skribbl",
-    name: "skribbl.io",
-    category: "Multiplayer",
-    description: "Desenhe e tente adivinhar palavras.",
-    developer: "skribbl.io",
-    url: "https://skribbl.io/",
-    art: "✎",
-    color: "art-red"
-  }
+const games=[
+{id:"slither",name:"Slither.io",category:"Multiplayer",description:"Controle uma serpente, colete pontos e cresça na arena online.",developer:"Lowtech Studios",url:"https://slither.io/",symbol:"S",colors:["#064e3b","#020617","#34d399"]},
+{id:"agar",name:"Agar.io",category:"Multiplayer",description:"Explore uma arena online e tente crescer mais que os outros jogadores.",developer:"Miniclip",url:"https://agar.io/",symbol:"A",colors:["#1d4ed8","#020617","#60a5fa"]},
+{id:"2048",name:"2048",category:"Puzzle",description:"Combine peças numeradas para chegar ao número 2048.",developer:"2048",url:"https://play2048.co/",symbol:"2048",colors:["#92400e","#292524","#fbbf24"]},
+{id:"tetrio",name:"TETR.IO",category:"Clássicos",description:"Um jogo de blocos com modos solo e partidas competitivas.",developer:"osk",url:"https://tetr.io/",symbol:"T",colors:["#581c87","#111827","#c084fc"]},
+{id:"lichess",name:"Lichess",category:"Estratégia",description:"Jogue xadrez online, pratique e aprenda estratégias.",developer:"Lichess",url:"https://lichess.org/",symbol:"♟",colors:["#14532d","#071b14","#86efac"]},
+{id:"skribbl",name:"skribbl.io",category:"Multiplayer",description:"Desenhe palavras e tente adivinhar os desenhos dos outros jogadores.",developer:"skribbl.io",url:"https://skribbl.io/",symbol:"✎",colors:["#9f1239","#1f1020","#fb7185"]},
+{id:"diep",name:"Diep.io",category:"Ação",description:"Controle um tanque e enfrente desafios em uma arena.",developer:"Diep.io",url:"https://diep.io/",symbol:"D",colors:["#155e75","#082f49","#67e8f9"]},
+{id:"cookie",name:"Cookie Clicker",category:"Clássicos",description:"Produza biscoitos e evolua sua produção neste jogo incremental.",developer:"DashNet",url:"https://orteil.dashnet.org/cookieclicker/",symbol:"C",colors:["#78350f","#1c1917","#fcd34d"]},
+{id:"hextris",name:"Hextris",category:"Puzzle",description:"Combine peças coloridas em um desafio de raciocínio e reflexos.",developer:"Hextris",url:"https://hextris.io/",symbol:"H",colors:["#312e81","#0f172a","#a5b4fc"]},
+{id:"shell",name:"Shell Shockers",category:"Ação",description:"Partidas multiplayer em arenas com personagens em formato de ovo.",developer:"Blue Wizard Digital",url:"https://shellshock.io/",symbol:"SS",colors:["#854d0e","#292524","#fde047"]},
+{id:"krunker",name:"Krunker.io",category:"Ação",description:"Jogo multiplayer de tiro em primeira pessoa no navegador.",developer:"Krunker",url:"https://krunker.io/",symbol:"K",colors:["#7f1d1d","#1c1917","#fca5a5"]},
+{id:"smash",name:"Smash Karts",category:"Corrida",description:"Corridas e arenas multiplayer com karts.",developer:"Tall Team",url:"https://smashkarts.io/",symbol:"SK",colors:["#9a3412","#431407","#fdba74"]},
+{id:"narrow",name:"Narrow One",category:"Ação",description:"Partidas multiplayer de arco e flecha em mapas 3D.",developer:"Pelican Party",url:"https://narrow.one/",symbol:"N",colors:["#166534","#052e16","#86efac"]},
+{id:"gartic",name:"Gartic Phone",category:"Multiplayer",description:"Um jogo de desenhos e frases para jogar em grupo.",developer:"Gartic",url:"https://garticphone.com/",symbol:"G",colors:["#7e22ce","#2e1065","#d8b4fe"]}
 ];
 
-const achievements = [
-  {
-    id: "first",
-    title: "Primeiro contato",
-    description: "Acesse seu primeiro jogo pelo NX1.",
-    check: p => p.recent.length >= 1
-  },
-  {
-    id: "explorer",
-    title: "Explorador",
-    description: "Acesse três jogos diferentes.",
-    check: p => p.recent.length >= 3
-  },
-  {
-    id: "collector",
-    title: "Colecionador",
-    description: "Adicione três jogos aos favoritos.",
-    check: p => p.favorites.length >= 3
-  },
-  {
-    id: "veteran",
-    title: "Veterano NX1",
-    description: "Acesse cinco jogos diferentes.",
-    check: p => p.recent.length >= 5
-  }
+const achievements=[
+{id:"first",title:"Primeiro contato",description:"Acesse seu primeiro jogo.",check:p=>p.recent.length>=1},
+{id:"explorer",title:"Explorador",description:"Acesse três jogos diferentes.",check:p=>p.recent.length>=3},
+{id:"collector",title:"Colecionador",description:"Adicione três jogos aos favoritos.",check:p=>p.favorites.length>=3},
+{id:"veteran",title:"Veterano NX1",description:"Acesse cinco jogos diferentes.",check:p=>p.recent.length>=5}
 ];
 
-let profile = loadProfile();
-let settings = loadSettings();
-let activeCategory = "Todos";
-let selectedAvatar = "◈";
+function loadProfile(){
+ try{
+  const p=JSON.parse(localStorage.getItem(STORAGE_KEY));
+  if(!p||typeof p.name!=="string")return null;
+  return {name:p.name.slice(0,18),avatar:p.avatar||"◈",favorites:Array.isArray(p.favorites)?p.favorites:[],recent:Array.isArray(p.recent)?p.recent:[],unlocked:Array.isArray(p.unlocked)?p.unlocked:[]};
+ }catch{return null}
+}
+function loadSettings(){
+ try{return JSON.parse(localStorage.getItem(SETTINGS_KEY))||{lowPerformance:false,reducedMotion:false}}
+ catch{return {lowPerformance:false,reducedMotion:false}}
+}
+let profile=loadProfile();
+let settings=loadSettings();
+let selectedAvatar="◈";
+let activeCategory="Todos";
+let selectedGame=null;
 
-function loadProfile() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!saved || typeof saved !== "object") return null;
-    if (typeof saved.name !== "string") return null;
-
-    return {
-      name: saved.name.slice(0,18),
-      avatar: saved.avatar || "◈",
-      favorites: Array.isArray(saved.favorites) ? saved.favorites : [],
-      recent: Array.isArray(saved.recent) ? saved.recent : [],
-      unlocked: Array.isArray(saved.unlocked) ? saved.unlocked : []
-    };
-  } catch {
-    return null;
-  }
+function saveProfile(){localStorage.setItem(STORAGE_KEY,JSON.stringify(profile))}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings))}
+function toast(message){
+ const el=document.getElementById("toast");
+ el.textContent=message;el.classList.remove("hidden");
+ clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.add("hidden"),2500);
 }
 
-function loadSettings() {
-  try {
-    return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {
-      lowPerformance: false,
-      reducedMotion: false
-    };
-  } catch {
-    return { lowPerformance: false, reducedMotion: false };
-  }
+function coverSvg(game){
+ const [c1,c2,c3]=game.colors;
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="500" viewBox="0 0 900 500">
+ <defs>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="${c3}" stop-opacity=".75"/><stop offset="1" stop-color="${c3}" stop-opacity="0"/></radialGradient>
+ </defs>
+ <rect width="900" height="500" fill="url(#bg)"/>
+ <circle cx="690" cy="210" r="300" fill="url(#glow)"/>
+ <circle cx="690" cy="210" r="160" fill="none" stroke="${c3}" stroke-opacity=".4" stroke-width="3"/>
+ <circle cx="690" cy="210" r="110" fill="none" stroke="${c3}" stroke-opacity=".25" stroke-width="2"/>
+ <path d="M0 410L900 240M0 455L900 285" stroke="white" stroke-opacity=".08" stroke-width="2"/>
+ <text x="55" y="75" fill="white" opacity=".7" font-family="Arial" font-size="18" letter-spacing="8">NEXUS NX1</text>
+ <text x="55" y="275" fill="white" font-family="Arial" font-size="${game.name.length>12?47:68}" font-weight="bold">${game.name}</text>
+ <text x="58" y="325" fill="${c3}" font-family="Arial" font-size="20" letter-spacing="5">${game.category.toUpperCase()}</text>
+ <text x="58" y="460" fill="white" opacity=".5" font-family="Arial" font-size="15">DIGITAL GAME COLLECTION</text>
+ </svg>`;
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);
 }
 
-function saveProfile() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(profile));
+function makeGameCard(game){
+ const card=document.createElement("article");card.className="game-card";
+ const art=document.createElement("div");art.className="game-art";
+ art.style.backgroundImage=`url("${coverSvg(game)}")`;
+ art.setAttribute("role","button");art.setAttribute("tabindex","0");
+ art.setAttribute("aria-label","Ver detalhes de "+game.name);
+ art.addEventListener("click",()=>openGameDetails(game.id));
+ art.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();openGameDetails(game.id)}});
+ const info=document.createElement("div");info.className="game-info";
+ const title=document.createElement("h3");title.textContent=game.name;
+ const desc=document.createElement("p");desc.textContent=game.category+" · Gratuito";
+ const actions=document.createElement("div");actions.className="game-actions";
+ const details=document.createElement("button");details.className="small-btn";details.textContent="DETALHES";
+ details.addEventListener("click",()=>openGameDetails(game.id));
+ const fav=document.createElement("button");fav.className="small-btn";
+ fav.textContent=profile.favorites.includes(game.id)?"★":"☆";
+ fav.title="Alternar favorito";fav.addEventListener("click",()=>toggleFavorite(game.id));
+ actions.append(details,fav);info.append(title,desc,actions);card.append(art,info);
+ return card;
 }
 
-function saveSettings() {
-  localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+function renderCards(id,list,message){
+ const box=document.getElementById(id);box.replaceChildren();
+ if(!list.length){const e=document.createElement("div");e.className="empty";e.textContent=message;box.append(e);return}
+ list.forEach(g=>box.append(makeGameCard(g)));
+}
+function renderHome(){
+ renderCards("featuredGames",games.slice(0,4),"Nenhum jogo disponível.");
+ renderCards("recentGames",profile.recent.map(id=>games.find(g=>g.id===id)).filter(Boolean).slice(0,4),"Você ainda não acessou jogos.");
+}
+function renderCategories(){
+ const box=document.getElementById("categories");box.replaceChildren();
+ const categories=["Todos",...new Set(games.map(g=>g.category))];
+ categories.forEach(c=>{
+  const b=document.createElement("button");b.className="chip"+(activeCategory===c?" active":"");b.textContent=c;
+  b.addEventListener("click",()=>{activeCategory=c;renderCategories();renderStore()});box.append(b);
+ });
+}
+function renderStore(){
+ const q=document.getElementById("gameSearch").value.toLowerCase().trim();
+ const list=games.filter(g=>(activeCategory==="Todos"||g.category===activeCategory)&&
+ (g.name.toLowerCase().includes(q)||g.category.toLowerCase().includes(q)||g.description.toLowerCase().includes(q)));
+ renderCards("storeGames",list,"Nenhum jogo encontrado.");
+}
+function renderLibrary(){
+ renderCards("favoriteGames",profile.favorites.map(id=>games.find(g=>g.id===id)).filter(Boolean),"Você ainda não favoritou jogos.");
+ renderCards("libraryRecent",profile.recent.map(id=>games.find(g=>g.id===id)).filter(Boolean),"Seu histórico está vazio.");
+}
+function checkAchievements(){
+ achievements.forEach(a=>{if(a.check(profile)&&!profile.unlocked.includes(a.id)){profile.unlocked.push(a.id);toast("Conquista: "+a.title)}});
+ saveProfile();
+}
+function renderAchievements(){
+ const box=document.getElementById("achievementList");box.replaceChildren();
+ achievements.forEach(a=>{
+  const unlocked=profile.unlocked.includes(a.id);
+  const panel=document.createElement("div");panel.className="info-panel";
+  const h=document.createElement("h3");h.textContent=(unlocked?"◆ ":"◇ ")+a.title;
+  const p=document.createElement("p");p.className="muted";p.textContent=a.description;
+  const status=document.createElement("span");status.style.color=unlocked?"var(--green)":"var(--muted)";status.textContent=unlocked?"DESBLOQUEADA":"BLOQUEADA";
+  panel.append(h,p,status);box.append(panel);
+ });
+}
+function renderProfile(){
+ document.getElementById("profileName").textContent=profile.name;
+ document.getElementById("profileAvatar").textContent=profile.avatar;
+ document.getElementById("editName").value=profile.name;
+ document.getElementById("statPlayed").textContent=profile.recent.length;
+ document.getElementById("statFavorites").textContent=profile.favorites.length;
+ document.getElementById("statAchievements").textContent=profile.unlocked.length;
+}
+function updateHeader(){
+ document.getElementById("topName").textContent=profile.name;
+ document.getElementById("topAvatar").textContent=profile.avatar;
+}
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.getElementById("page-"+page)?.classList.add("active");
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.page===page));
+ if(page==="home")renderHome();
+ if(page==="library")renderLibrary();
+ if(page==="profile")renderProfile();
+ if(page==="achievements")renderAchievements();
+ window.scrollTo(0,0);
+}
+function toggleFavorite(id){
+ if(profile.favorites.includes(id)){profile.favorites=profile.favorites.filter(x=>x!==id);toast("Removido dos favoritos.")}
+ else{profile.favorites.push(id);toast("Adicionado aos favoritos.")}
+ checkAchievements();saveProfile();renderStore();renderHome();renderLibrary();renderProfile();
+ if(selectedGame===id)updateDetailsFavorite();
+}
+function openGame(id){
+ const game=games.find(g=>g.id===id);if(!game)return;
+ profile.recent=[id,...profile.recent.filter(x=>x!==id)].slice(0,20);
+ checkAchievements();saveProfile();renderHome();
+ window.open(game.url,"_blank","noopener,noreferrer");
+ toast("Abrindo "+game.name+" no site oficial.");
+}
+function openGameDetails(id){
+ const game=games.find(g=>g.id===id);if(!game)return;
+ selectedGame=id;
+ document.getElementById("detailsCover").style.backgroundImage=`url("${coverSvg(game)}")`;
+ document.getElementById("detailsName").textContent=game.name;
+ document.getElementById("detailsCategory").textContent=game.category+" · "+game.developer;
+ document.getElementById("detailsDescription").textContent=game.description;
+ document.getElementById("detailsDeveloper").textContent=game.developer;
+ document.getElementById("gameDetails").classList.remove("hidden");
+ updateDetailsFavorite();
+}
+function updateDetailsFavorite(){
+ const b=document.getElementById("detailsFavorite");
+ const isFav=profile.favorites.includes(selectedGame);
+ b.textContent=isFav?"★ REMOVER DOS FAVORITOS":"☆ ADICIONAR AOS FAVORITOS";
+}
+function closeGameDetails(){
+ document.getElementById("gameDetails").classList.add("hidden");
+ selectedGame=null;
 }
 
-function toast(message) {
-  const el = document.getElementById("toast");
-  el.textContent = message;
-  el.classList.remove("hidden");
-  clearTimeout(toast.timer);
-  toast.timer = setTimeout(() => el.classList.add("hidden"), 2600);
+function applySettings(){
+ document.body.classList.toggle("low-performance",settings.lowPerformance);
+ document.getElementById("lowPerformance").classList.toggle("on",settings.lowPerformance);
+ document.getElementById("reducedMotion").classList.toggle("on",settings.reducedMotion);
+}
+function startApp(){
+ document.getElementById("profileScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+ updateHeader();applySettings();renderCategories();renderStore();renderHome();renderProfile();
 }
 
-function showPage(page) {
-  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-  const target = document.getElementById("page-" + page);
-  if (target) target.classList.add("active");
-
-  document.querySelectorAll(".nav-btn").forEach(b => {
-    b.classList.toggle("active", b.dataset.page === page);
-  });
-
-  if (page === "profile") renderProfile();
-  if (page === "library") renderLibrary();
-  if (page === "achievements") renderAchievements();
-  if (page === "home") renderHome();
-
-  window.scrollTo({ top: 0, behavior: settings.reducedMotion ? "instant" : "smooth" });
-}
-
-function makeGameCard(game) {
-  const card = document.createElement("article");
-  card.className = "game-card";
-
-  const art = document.createElement("div");
-  art.className = "game-art " + game.color;
-  art.textContent = game.art;
-
-  const info = document.createElement("div");
-  info.className = "game-info";
-
-  const title = document.createElement("h3");
-  title.textContent = game.name;
-
-  const description = document.createElement("p");
-  description.textContent = game.category + " · " + game.developer.trim();
-
-  const actions = document.createElement("div");
-  actions.className = "game-actions";
-
-  const play = document.createElement("button");
-  play.className = "primary";
-  play.textContent = "JOGAR";
-  play.addEventListener("click", () => openGame(game.id));
-
-  const favorite = document.createElement("button");
-  favorite.className = "small-btn";
-  favorite.textContent = profile.favorites.includes(game.id) ? "★" : "☆";
-  favorite.title = "Adicionar ou remover favorito";
-  favorite.setAttribute("aria-label", "Alternar favorito de " + game.name);
-  favorite.addEventListener("click", () => toggleFavorite(game.id));
-
-  actions.append(play, favorite);
-  info.append(title, description, actions);
-  card.append(art, info);
-
-  return card;
-}
-
-function renderCards(containerId, list, emptyMessage) {
-  const container = document.getElementById(containerId);
-  container.replaceChildren();
-
-  if (!list.length) {
-    const empty = document.createElement("div");
-    empty.className = "empty";
-    empty.textContent = emptyMessage;
-    container.append(empty);
-    return;
-  }
-
-  list.forEach(game => container.append(makeGameCard(game)));
-}
-
-function renderHome() {
-  renderCards("featuredGames", games.slice(0,4), "Nenhum jogo disponível.");
-  const recent = profile.recent
-    .map(id => games.find(g => g.id === id))
-    .filter(Boolean);
-  renderCards("recentGames", recent.slice(0,4), "Você ainda não acessou nenhum jogo.");
-}
-
-function renderStore() {
-  const query = document.getElementById("gameSearch").value.toLowerCase().trim();
-
-  const filtered = games.filter(game => {
-    const matchesCategory = activeCategory === "Todos" || game.category === activeCategory;
-    const matchesSearch =
-      game.name.toLowerCase().includes(query) ||
-      game.category.toLowerCase().includes(query) ||
-      game.description.toLowerCase().includes(query);
-
-    return matchesCategory && matchesSearch;
-  });
-
-  renderCards("storeGames", filtered, "Nenhum jogo encontrado.");
-}
-
-function renderCategories() {
-  const container = document.getElementById("categories");
-  const categories = ["Todos", ...new Set(games.map(g => g.category))];
-  container.replaceChildren();
-
-  categories.forEach(category => {
-    const button = document.createElement("button");
-    button.className = "chip" + (activeCategory === category ? " active" : "");
-    button.textContent = category;
-    button.addEventListener("click", () => {
-      activeCategory = category;
-      renderCategories();
-      renderStore();
-    });
-    container.append(button);
-  });
-}
-
-function openGame(id) {
-  const game = games.find(g => g.id === id);
-  if (!game) return;
-
-  profile.recent = [id, ...profile.recent.filter(x => x !== id)].slice(0,20);
-  checkAchievements();
-  saveProfile();
-  renderHome();
-
-  window.open(game.url, "_blank", "noopener,noreferrer");
-  toast("Abrindo " + game.name + " no site oficial.");
-}
-
-function toggleFavorite(id) {
-  if (profile.favorites.includes(id)) {
-    profile.favorites = profile.favorites.filter(x => x !== id);
-    toast("Jogo removido dos favoritos.");
-  } else {
-    profile.favorites.push(id);
-    toast("Jogo adicionado aos favoritos.");
-  }
-
-  checkAchievements();
-  saveProfile();
-  renderStore();
-  renderHome();
-  renderLibrary();
-  renderProfile();
-}
-
-function renderLibrary() {
-  const favorites = profile.favorites
-    .map(id => games.find(g => g.id === id))
-    .filter(Boolean);
-
-  const recent = profile.recent
-    .map(id => games.find(g => g.id === id))
-    .filter(Boolean);
-
-  renderCards("favoriteGames", favorites, "Você ainda não favoritou nenhum jogo.");
-  renderCards("libraryRecent", recent, "Seu histórico está vazio.");
-}
-
-function checkAchievements() {
-  achievements.forEach(a => {
-    if (a.check(profile) && !profile.unlocked.includes(a.id)) {
-      profile.unlocked.push(a.id);
-      toast("Conquista desbloqueada: " + a.title);
-    }
-  });
-  saveProfile();
-}
-
-function renderAchievements() {
-  const container = document.getElementById("achievementList");
-  container.replaceChildren();
-
-  achievements.forEach(a => {
-    const unlocked = profile.unlocked.includes(a.id);
-    const panel = document.createElement("div");
-    panel.className = "info-panel";
-
-    const title = document.createElement("h3");
-    title.textContent = (unlocked ? "◆ " : "◇ ") + a.title;
-
-    const desc = document.createElement("p");
-    desc.className = "muted";
-    desc.textContent = a.description;
-
-    const status = document.createElement("span");
-    status.style.color = unlocked ? "var(--green)" : "var(--muted)";
-    status.textContent = unlocked ? "DESBLOQUEADA" : "BLOQUEADA";
-
-    panel.append(title, desc, status);
-    container.append(panel);
-  });
-}
-
-function renderProfile() {
-  document.getElementById("profileName").textContent = profile.name;
-  document.getElementById("profileAvatar").textContent = profile.avatar;
-  document.getElementById("editName").value = profile.name;
-  document.getElementById("statPlayed").textContent = profile.recent.length;
-  document.getElementById("statFavorites").textContent = profile.favorites.length;
-  document.getElementById("statAchievements").textContent = profile.unlocked.length;
-}
-
-function updateHeader() {
-  document.getElementById("topName").textContent = profile.name;
-  document.getElementById("topAvatar").textContent = profile.avatar;
-}
-
-function applySettings() {
-  document.body.classList.toggle("low-performance", settings.lowPerformance);
-  document.getElementById("lowPerformance").classList.toggle("on", settings.lowPerformance);
-  document.getElementById("reducedMotion").classList.toggle("on", settings.reducedMotion);
-}
-
-function startApp() {
-  document.getElementById("profileScreen").classList.add("hidden");
-  document.getElementById("app").classList.remove("hidden");
-  updateHeader();
-  applySettings();
-  renderCategories();
-  renderStore();
-  renderHome();
-  renderProfile();
-}
-
-document.querySelectorAll(".avatar-choice").forEach(button => {
-  button.addEventListener("click", () => {
-    selectedAvatar = button.dataset.avatar;
-    document.querySelectorAll(".avatar-choice").forEach(b => b.classList.remove("selected"));
-    button.classList.add("selected");
-  });
+document.querySelectorAll(".avatar-choice").forEach(b=>b.addEventListener("click",()=>{
+ selectedAvatar=b.dataset.avatar;
+ document.querySelectorAll(".avatar-choice").forEach(x=>x.classList.remove("selected"));
+ b.classList.add("selected");
+}));
+document.getElementById("profileForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const name=document.getElementById("playerName").value.trim();
+ if(name.length<2){toast("Use pelo menos dois caracteres.");return}
+ profile={name,avatar:selectedAvatar,favorites:[],recent:[],unlocked:[]};
+ saveProfile();startApp();toast("Bem-vindo ao NX1!");
 });
-
-document.getElementById("profileForm").addEventListener("submit", event => {
-  event.preventDefault();
-
-  const name = document.getElementById("playerName").value.trim();
-  if (name.length < 2) {
-    toast("O nome precisa ter pelo menos 2 caracteres.");
-    return;
-  }
-
-  profile = {
-    name,
-    avatar: selectedAvatar,
-    favorites: [],
-    recent: [],
-    unlocked: []
-  };
-
-  saveProfile();
-  startApp();
-  toast("Perfil criado. Bem-vindo ao NX1!");
+document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+document.querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.go)));
+document.getElementById("topProfile").addEventListener("click",()=>showPage("profile"));
+document.getElementById("gameSearch").addEventListener("input",renderStore);
+document.getElementById("closeDetails").addEventListener("click",closeGameDetails);
+document.getElementById("detailsPlay").addEventListener("click",()=>{const id=selectedGame;closeGameDetails();openGame(id)});
+document.getElementById("detailsFavorite").addEventListener("click",()=>{if(selectedGame)toggleFavorite(selectedGame)});
+document.getElementById("saveName").addEventListener("click",()=>{
+ const name=document.getElementById("editName").value.trim();
+ if(name.length<2){toast("Digite pelo menos dois caracteres.");return}
+ profile.name=name.slice(0,18);saveProfile();updateHeader();renderProfile();toast("Nome atualizado.");
 });
-
-document.querySelectorAll("[data-page]").forEach(button => {
-  button.addEventListener("click", () => showPage(button.dataset.page));
+document.getElementById("lowPerformance").addEventListener("click",()=>{
+ settings.lowPerformance=!settings.lowPerformance;saveSettings();applySettings();
 });
-
-document.querySelectorAll("[data-go]").forEach(button => {
-  button.addEventListener("click", () => {
-    showPage(button.dataset.go);
-  });
+document.getElementById("reducedMotion").addEventListener("click",()=>{
+ settings.reducedMotion=!settings.reducedMotion;saveSettings();applySettings();
 });
-
-document.getElementById("gameSearch").addEventListener("input", renderStore);
-
-document.getElementById("topProfile").addEventListener("click", () => showPage("profile"));
-
-document.getElementById("saveName").addEventListener("click", () => {
-  const name = document.getElementById("editName").value.trim();
-  if (name.length < 2) {
-    toast("Digite um nome com pelo menos 2 caracteres.");
-    return;
-  }
-
-  profile.name = name.slice(0,18);
-  saveProfile();
-  updateHeader();
-  renderProfile();
-  toast("Nome atualizado.");
+document.getElementById("resetData").addEventListener("click",()=>{
+ if(confirm("Apagar o perfil, favoritos e histórico deste navegador?")){
+  localStorage.removeItem(STORAGE_KEY);location.reload();
+ }
 });
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!document.getElementById("gameDetails").classList.contains("hidden"))closeGameDetails()});
 
-document.getElementById("lowPerformance").addEventListener("click", () => {
-  settings.lowPerformance = !settings.lowPerformance;
-  saveSettings();
-  applySettings();
-});
-
-document.getElementById("reducedMotion").addEventListener("click", () => {
-  settings.reducedMotion = !settings.reducedMotion;
-  saveSettings();
-  applySettings();
-});
-
-document.getElementById("resetData").addEventListener("click", () => {
-  const confirmed = confirm("Isso apagará seu perfil, favoritos e histórico deste navegador. Continuar?");
-  if (!confirmed) return;
-
-  localStorage.removeItem(STORAGE_KEY);
-  profile = null;
-  location.reload();
-});
-
-function initialize() {
-  setTimeout(() => {
-    document.getElementById("boot").classList.add("hidden");
-
-    if (profile) {
-      startApp();
-    } else {
-      document.getElementById("profileScreen").classList.remove("hidden");
-    }
-  }, 1100);
+function initialize(){
+ setTimeout(()=>{
+  document.getElementById("boot").classList.add("hidden");
+  if(profile)startApp();
+  else document.getElementById("profileScreen").classList.remove("hidden");
+ },900);
 }
-
 initialize();
 </script>
 </body>
