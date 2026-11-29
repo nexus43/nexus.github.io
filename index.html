@@ -3,689 +3,505 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#0b0912">
-<meta name="description" content="Nexus - Plataforma gratuita de criação de sites e ferramentas web.">
-<title>Nexus — Web Studio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nexus — Workspace</title>
 
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap');
-
 :root {
-  --bg:#0b0912;
-  --panel:#12101c;
-  --panel2:#191625;
-  --border:#292536;
-  --text:#f5f3fa;
-  --muted:#9690a4;
-  --purple:#792fff;
-  --purple2:#a16aff;
-  --green:#43d69b;
+ --bg:#f5f5f8;
+ --panel:#fff;
+ --border:#e8e8ef;
+ --text:#20212c;
+ --muted:#777b89;
+ --purple:#673de6;
+ --light:#f0ebff;
+ --dark:#191522;
 }
-
-* { box-sizing:border-box; }
-
-body {
-  margin:0;
-  background:var(--bg);
-  color:var(--text);
-  font-family:'DM Sans',sans-serif;
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,sans-serif
 }
-
-button,input,select,textarea { font:inherit; }
-
-button { cursor:pointer; }
-
-.app {
-  min-height:100vh;
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.btn{
+ border:0;padding:11px 16px;border-radius:7px;
+ font-size:12px;font-weight:bold
 }
-
-.sidebar {
-  position:fixed;
-  width:245px;
-  inset:0 auto 0 0;
-  background:#0e0c16;
-  border-right:1px solid var(--border);
-  padding:25px 17px;
-  display:flex;
-  flex-direction:column;
-  z-index:10;
+.primary{background:var(--purple);color:white}
+.secondary{background:var(--light);color:var(--purple)}
+input{
+ width:100%;padding:13px;border:1px solid var(--border);
+ border-radius:7px;outline:none
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  padding:0 10px 38px;
-  font:800 23px Manrope;
-  letter-spacing:1px;
+input:focus{border-color:var(--purple)}
+#auth{
+ min-height:100vh;display:grid;grid-template-columns:1fr 1fr;
+ background:white
 }
-
-.logo {
-  width:38px;
-  height:38px;
-  border-radius:9px;
-  background:linear-gradient(135deg,#a16aff,#6422e5);
-  display:grid;
-  place-items:center;
-  font:900 25px Manrope;
-  color:white;
+.auth-left{
+ background:#191522;color:white;padding:55px;
+ display:flex;flex-direction:column;justify-content:space-between
 }
-
-.section-label {
-  color:#716b80;
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1.5px;
-  padding:0 12px 12px;
+.brand{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:bold}
+.logo{
+ width:42px;height:42px;background:var(--purple);border-radius:11px;
+ display:grid;place-items:center;font-size:28px;font-weight:900;color:white
 }
+.auth-left h1{font-size:55px;line-height:1.1}
+.auth-left h1 span{color:#a78bfa}
+.auth-left p{color:#aaa2b8;line-height:1.8;max-width:400px}
+.auth-right{display:grid;place-items:center;padding:30px}
+.auth-form{width:100%;max-width:380px}
+.auth-form h2{font-size:28px}
+.auth-form p{color:var(--muted);font-size:13px}
+.field{margin:18px 0}
+.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:8px}
+.full{width:100%}
+.switch{text-align:center;margin-top:20px;font-size:12px;color:var(--muted)}
+.link{border:0;background:none;color:var(--purple);font-weight:bold}
+.message{font-size:12px;padding:12px;background:var(--light);border-radius:7px;margin-top:15px}
+.message.error{background:#ffeded;color:#ae3040}
 
-nav { display:grid; gap:5px; }
-
-.nav {
-  border:0;
-  background:transparent;
-  color:#aaa4b7;
-  padding:12px;
-  border-radius:8px;
-  text-align:left;
-  font-size:13px;
+.sidebar{
+ position:fixed;inset:0 auto 0 0;width:240px;
+ background:white;border-right:1px solid var(--border);
+ padding:25px 16px;display:flex;flex-direction:column;z-index:5
 }
-
-.nav:hover { background:#1b1727; color:white; }
-
-.nav.active {
-  background:#281b40;
-  color:#c5a3ff;
+.sidebar .brand{padding:0 8px 35px}
+.sidebar .logo{width:35px;height:35px;font-size:22px}
+.nav-title{font-size:10px;color:#999;padding:0 12px 12px}
+nav{display:grid;gap:5px}
+.nav{
+ border:0;background:none;text-align:left;padding:13px;
+ border-radius:7px;color:#656979;font-size:13px
 }
-
-.sidebar-bottom { margin-top:auto; }
-
-.status {
-  padding:14px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:9px;
-  font-size:12px;
-  margin-bottom:12px;
+.nav.active,.nav:hover{background:var(--light);color:var(--purple)}
+.account{margin-top:auto;border-top:1px solid var(--border);padding-top:18px;font-size:12px}
+.account small{color:var(--muted)}
+.main{margin-left:240px;min-height:100vh}
+.topbar{
+ height:68px;background:white;border-bottom:1px solid var(--border);
+ display:flex;align-items:center;justify-content:space-between;padding:0 30px
 }
-
-.dot {
-  display:inline-block;
-  width:7px;
-  height:7px;
-  background:var(--green);
-  border-radius:50%;
-  margin-right:7px;
+.content{padding:32px;max-width:1500px;margin:auto}
+.page{display:none}
+.page.active{display:block}
+h1{font-size:29px;letter-spacing:-1px;margin:0 0 8px}
+h2{font-size:19px}
+.subtitle{color:var(--muted);font-size:13px;line-height:1.6}
+.hero{
+ background:#211832;color:white;border-radius:12px;padding:35px;
+ margin-bottom:25px
 }
-
-.main {
-  margin-left:245px;
-  padding:0 40px 30px;
+.hero h1{font-size:37px}
+.hero p{color:#c1b7d0;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:20px 0 30px}
+.stat,.card,.project{
+ background:white;border:1px solid var(--border);
+ border-radius:9px;padding:20px
 }
-
-.topbar {
-  height:75px;
-  border-bottom:1px solid var(--border);
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  margin-bottom:35px;
+.stat small{color:var(--muted);font-size:11px}
+.stat strong{display:block;font-size:27px;margin-top:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.card h3,.project h3{font-size:15px}
+.card p,.project p{font-size:12px;color:var(--muted);line-height:1.6}
+.tool{
+ width:40px;height:40px;background:var(--light);
+ color:var(--purple);border-radius:8px;display:grid;place-items:center
 }
-
-.breadcrumb { color:var(--muted); font-size:13px; }
-
-.avatar {
-  width:36px;
-  height:36px;
-  border-radius:50%;
-  display:grid;
-  place-items:center;
-  background:var(--purple);
-  font-weight:bold;
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.project-actions{display:flex;gap:8px;flex-wrap:wrap}
+.small{padding:9px 12px;font-size:11px}
+.empty{background:white;padding:30px;text-align:center;color:var(--muted);border:1px dashed var(--border)}
+.editor-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+select{
+ padding:10px;border:1px solid var(--border);
+ border-radius:7px;background:white
 }
-
-.page { display:none; }
-.page.active { display:block; }
-
-h1 {
-  font:800 clamp(28px,4vw,40px) Manrope;
-  letter-spacing:-1px;
-  margin:8px 0;
+.editor-layout{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+ gap:13px
 }
-
-h1 span { color:var(--purple2); }
-
-h2 {
-  font:700 19px Manrope;
+.editor-panel{
+ min-width:0;background:white;border:1px solid var(--border);
+ border-radius:9px;overflow:hidden
 }
-
-.muted {
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.6;
+.panel-head{
+ height:48px;padding:0 14px;display:flex;align-items:center;
+ justify-content:space-between;border-bottom:1px solid var(--border);
+ font-size:11px
 }
-
-.eyebrow {
-  color:#ad85f1;
-  font-size:10px;
-  font-weight:bold;
-  letter-spacing:1.5px;
+.code-wrap{position:relative}
+#code{
+ display:block;width:100%;height:510px;resize:vertical;
+ border:0;outline:0;padding:17px;
+ background:var(--dark);color:#e3d9ff;
+ font:13px/1.7 Consolas,monospace;
+ tab-size:2;white-space:pre;overflow:auto
 }
-
-.heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:25px;
+#preview{width:100%;height:510px;border:0;background:white}
+.suggestions{
+ display:flex;flex-wrap:wrap;gap:6px;padding:10px;
+ border-bottom:1px solid var(--border);background:#faf9fc
 }
-
-.btn {
-  border:1px solid transparent;
-  border-radius:8px;
-  padding:11px 16px;
-  font-weight:600;
-  font-size:12px;
+.suggestions button{
+ border:1px solid var(--border);background:white;
+ color:#5b39b5;border-radius:5px;padding:6px 9px;font-size:11px
 }
-
-.primary {
-  background:linear-gradient(120deg,#843dff,#6423d5);
-  color:white;
+.suggestions button:hover{background:var(--light)}
+.notice{
+ padding:15px;background:var(--light);color:#5737a4;
+ border-radius:8px;font-size:12px;line-height:1.7;margin:20px 0
 }
-
-.secondary {
-  background:#1b1827;
-  color:white;
-  border-color:#383247;
+@media(max-width:850px){
+ #auth{grid-template-columns:1fr}
+ .auth-left{display:none}
+ .editor-layout{grid-template-columns:1fr}
+ .sidebar{width:200px}
+ .main{margin-left:200px}
+ .content{padding:20px}
 }
-
-.danger {
-  background:#391b27;
-  color:#ff9aab;
-  border-color:#673244;
+@media(max-width:600px){
+ .sidebar{transform:translateX(-100%);width:240px;transition:.2s}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0}
+ .topbar{padding:0 13px}
+ .content{padding:16px}
+ .stats{grid-template-columns:1fr}
+ .heading{align-items:flex-start;gap:12px;flex-direction:column}
 }
-
-.btn:hover { filter:brightness(1.15); }
-
-.notice {
-  display:flex;
-  gap:13px;
-  align-items:flex-start;
-  padding:16px;
-  background:#171329;
-  border:1px solid #3b2b62;
-  border-radius:9px;
-  margin:25px 0;
-}
-
-.notice p {
-  color:#aaa3ba;
-  font-size:12px;
-  margin:5px 0 0;
-  line-height:1.6;
-}
-
-.stats {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-  margin:25px 0 35px;
-}
-
-.stat {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:20px;
-}
-
-.stat small {
-  color:var(--muted);
-  font-size:10px;
-  letter-spacing:1px;
-}
-
-.stat strong {
-  display:block;
-  font:700 30px Manrope;
-  margin-top:12px;
-}
-
-.quick {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:14px;
-}
-
-.quick button {
-  text-align:left;
-  padding:20px;
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:10px;
-  color:white;
-}
-
-.quick button:hover {
-  border-color:var(--purple);
-}
-
-.quick b { display:block; margin-bottom:8px; }
-
-.quick small { color:var(--muted); }
-
-.project-list,.templates {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:14px;
-}
-
-.project,.template {
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:18px;
-  border-radius:10px;
-}
-
-.project h3,.template h3 { margin-top:0; }
-
-.project p,.template p {
-  color:var(--muted);
-  font-size:12px;
-}
-
-.project-actions {
-  display:flex;
-  gap:8px;
-  margin-top:15px;
-}
-
-.editor-layout {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:14px;
-}
-
-.editor-panel {
-  background:var(--panel);
-  border:1px solid var(--border);
-  border-radius:10px;
-  overflow:hidden;
-}
-
-.panel-header {
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  padding:13px;
-  border-bottom:1px solid var(--border);
-  font-size:11px;
-  color:#c6bdd4;
-}
-
-textarea {
-  display:block;
-  width:100%;
-  min-height:450px;
-  resize:vertical;
-  background:#0e0c15;
-  color:#d5c4ff;
-  border:0;
-  outline:0;
-  padding:17px;
-  font:12px/1.7 Consolas,monospace;
-  tab-size:2;
-}
-
-iframe {
-  width:100%;
-  height:480px;
-  background:white;
-  border:0;
-  display:block;
-}
-
-input,select {
-  background:#171422;
-  color:white;
-  border:1px solid #393346;
-  border-radius:7px;
-  padding:11px;
-  outline:none;
-}
-
-.empty {
-  padding:35px;
-  text-align:center;
-  border:1px dashed #393346;
-  border-radius:10px;
-  color:var(--muted);
-}
-
-.settings-card {
-  background:var(--panel);
-  border:1px solid var(--border);
-  padding:20px;
-  border-radius:10px;
-  margin-bottom:15px;
-}
-
-.footer {
-  border-top:1px solid var(--border);
-  padding-top:20px;
-  margin-top:50px;
-  color:#716b80;
-  font-size:11px;
-}
-
-.toast {
-  position:fixed;
-  bottom:20px;
-  right:20px;
-  padding:14px 20px;
-  background:#292139;
-  border:1px solid #6845a0;
-  border-radius:8px;
-  opacity:0;
-  pointer-events:none;
-  transition:.2s;
-  z-index:30;
-}
-
-.toast.show { opacity:1; }
-
-@media(max-width:900px) {
-  .sidebar { width:190px; }
-  .main { margin-left:190px; padding:0 20px; }
-  .editor-layout { grid-template-columns:1fr; }
-}
-
-@media(max-width:650px) {
-  .sidebar {
-    width:250px;
-    transform:translateX(-100%);
-    transition:.2s;
-  }
-  .sidebar.open { transform:translateX(0); }
-  .main { margin-left:0; padding:0 15px 25px; }
-  .stats,.quick { grid-template-columns:1fr; }
-  .heading { align-items:flex-start; flex-direction:column; }
-  .topbar { height:60px; }
-  .mobile-menu {
-    background:transparent;
-    border:0;
-    color:white;
-    font-size:22px;
-  }
-}
-
-.mobile-menu { display:none; }
-
-@media(max-width:650px) {
-  .mobile-menu { display:block; }
+#toast{
+ position:fixed;bottom:20px;right:20px;
+ background:#211832;color:white;padding:14px 20px;
+ border-radius:8px;font-size:12px;display:none;z-index:20
 }
 </style>
 </head>
-
 <body>
-<div class="app">
 
-<aside class="sidebar" id="sidebar">
-
-  <div class="brand">
-    <div class="logo">N</div>
-    NEXUS
+<section id="auth">
+ <div class="auth-left">
+  <div class="brand"><div class="logo">N</div>NEXUS</div>
+  <div>
+   <h1>Sua presença<br>digital começa<br>na <span>Nexus.</span></h1>
+   <p>Crie, desenvolva e gerencie seus projetos em uma única plataforma.</p>
   </div>
+  <small>NEXUS TECHNOLOGY</small>
+ </div>
 
-  <div class="section-label">WORKSPACE</div>
+ <div class="auth-right">
+  <form class="auth-form" id="loginForm">
+   <h2>Bem-vindo de volta.</h2>
+   <p>Acesse sua conta Nexus.</p>
+   <div class="field">
+    <label>E-mail</label>
+    <input id="loginEmail" type="email" autocomplete="username" required>
+   </div>
+   <div class="field">
+    <label>Senha</label>
+    <input id="loginPassword" type="password" autocomplete="current-password" required>
+   </div>
+   <button class="btn primary full">Entrar na Nexus</button>
+   <div class="switch">Não tem conta?
+    <button class="link" type="button" id="showRegister">Criar conta</button>
+   </div>
+  </form>
 
+  <form class="auth-form hidden" id="registerForm">
+   <h2>Crie sua conta.</h2>
+   <p>Comece a construir seus projetos.</p>
+   <div class="field">
+    <label>Nome</label>
+    <input id="regName" maxlength="60" required>
+   </div>
+   <div class="field">
+    <label>E-mail</label>
+    <input id="regEmail" type="email" autocomplete="email" required>
+   </div>
+   <div class="field">
+    <label>Senha (mínimo 12 caracteres)</label>
+    <input id="regPassword" type="password" minlength="12" autocomplete="new-password" required>
+   </div>
+   <div class="field">
+    <label>Confirmar senha</label>
+    <input id="regConfirm" type="password" minlength="12" required>
+   </div>
+   <button class="btn primary full">Criar minha conta</button>
+   <div class="switch">Já possui conta?
+    <button class="link" type="button" id="showLogin">Entrar</button>
+   </div>
+  </form>
+  <div id="authMessage" class="message hidden" role="status"></div>
+ </div>
+</section>
+
+<section id="app" class="hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="brand"><div class="logo">N</div>NEXUS</div>
+  <div class="nav-title">WORKSPACE</div>
   <nav>
-    <button class="nav active" data-page="inicio">⌂ &nbsp; Visão geral</button>
-    <button class="nav" data-page="sites">▣ &nbsp; Meus sites</button>
-    <button class="nav" data-page="editor">⌘ &nbsp; Editor de código</button>
-    <button class="nav" data-page="modelos">▦ &nbsp; Modelos</button>
-    <button class="nav" data-page="seguranca">⬡ &nbsp; Segurança</button>
-    <button class="nav" data-page="config">⚙ &nbsp; Configurações</button>
+   <button class="nav active" data-page="home">⌂ &nbsp; Visão geral</button>
+   <button class="nav" data-page="projects">▣ &nbsp; Meus projetos</button>
+   <button class="nav" data-page="editor">⌘ &nbsp; Editor de código</button>
+   <button class="nav" data-page="templates">▦ &nbsp; Modelos</button>
+   <button class="nav" data-page="settings">⚙ &nbsp; Configurações</button>
   </nav>
-
-  <div class="sidebar-bottom">
-    <div class="status">
-      <span class="dot"></span> Modo local
-      <div class="muted">Dados neste navegador</div>
-    </div>
-    <div class="section-label">NEXUS WEB STUDIO · 1.0</div>
+  <div class="account">
+   <b id="accountName">Usuário</b><br>
+   <small id="accountEmail"></small>
   </div>
+ </aside>
 
-</aside>
+ <main class="main">
+  <header class="topbar">
+   <button class="btn secondary small" id="menu">☰</button>
+   <span class="subtitle">Nexus Workspace</span>
+   <button class="btn secondary small" id="logout">Sair da conta</button>
+  </header>
 
-<main class="main">
-
-<header class="topbar">
-  <button class="mobile-menu" id="menu">☰</button>
-  <div class="breadcrumb">Nexus / <span id="breadcrumb">Visão geral</span></div>
-  <div class="avatar">N</div>
-</header>
-
-<!-- INICIO -->
-
-<section class="page active" id="inicio">
-
-  <div class="heading">
-    <div>
-      <div class="eyebrow">SUA PLATAFORMA DE DESENVOLVIMENTO</div>
-      <h1>Construa algo <span>incrível.</span></h1>
-      <p class="muted">Crie, edite e organize seus projetos com a Nexus.</p>
+  <div class="content">
+   <section class="page active" id="home">
+    <div class="hero">
+     <small>NEXUS WORKSPACE</small>
+     <h1>Crie sem limites.</h1>
+     <p>Desenvolva e gerencie sua presença digital.</p>
+     <button class="btn primary" id="heroCreate">＋ Criar projeto</button>
     </div>
-    <button class="btn primary" id="newProject">＋ Novo projeto</button>
-  </div>
-
-  <div class="notice">
-    <div>ⓘ</div>
-    <div>
-      <b>Bem-vindo à Nexus</b>
-      <p>Crie seus sites gratuitamente. Seus projetos ficam salvos neste navegador. Para publicar, exporte os arquivos e utilize o GitHub Pages.</p>
+    <div class="stats">
+     <div class="stat"><small>SEUS PROJETOS</small><strong id="projectCount">0</strong></div>
+     <div class="stat"><small>MODELOS</small><strong>3</strong></div>
+     <div class="stat"><small>SUA CONTA</small><strong style="font-size:18px;color:#0b9b69">Ativa</strong></div>
     </div>
-  </div>
-
-  <div class="stats">
-    <div class="stat">
-      <small>PROJETOS CRIADOS</small>
-      <strong id="totalProjects">0</strong>
+    <h2>Ferramentas</h2>
+    <div class="grid">
+     <article class="card"><div class="tool">⌘</div><h3>Editor de código</h3><p>HTML, CSS e JavaScript com prévia automática.</p><button class="btn secondary small" data-go="editor">Abrir</button></article>
+     <article class="card"><div class="tool">▦</div><h3>Modelos</h3><p>Comece com uma estrutura pronta.</p><button class="btn secondary small" data-go="templates">Explorar</button></article>
+     <article class="card"><div class="tool">⇩</div><h3>Projetos</h3><p>Gerencie seus projetos salvos.</p><button class="btn secondary small" data-go="projects">Abrir</button></article>
     </div>
-    <div class="stat">
-      <small>MODELOS</small>
-      <strong>3</strong>
+   </section>
+
+   <section class="page" id="projects">
+    <div class="heading">
+     <div><h1>Meus projetos</h1><p class="subtitle">Todos os seus projetos.</p></div>
+     <button class="btn primary" id="createProject">＋ Novo projeto</button>
     </div>
-    <div class="stat">
-      <small>FERRAMENTAS</small>
-      <strong>5</strong>
+    <div class="grid" id="projectList"></div>
+   </section>
+
+   <section class="page" id="editor">
+    <div class="heading">
+     <div><h1>Editor de código</h1><p class="subtitle">Desenvolvimento web na Nexus.</p></div>
     </div>
-  </div>
-
-  <h2>Ferramentas rápidas</h2>
-
-  <div class="quick">
-    <button data-go="editor">
-      <b>⌘ Editor de código</b>
-      <small>HTML, CSS e JavaScript.</small>
-    </button>
-    <button data-go="modelos">
-      <b>▦ Modelos</b>
-      <small>Comece com um projeto pronto.</small>
-    </button>
-    <button data-go="seguranca">
-      <b>⬡ Segurança</b>
-      <small>Verificações básicas de código.</small>
-    </button>
-  </div>
-
-  <h2 style="margin-top:35px">Projetos recentes</h2>
-  <div class="project-list" id="recent"></div>
-
-</section>
-
-<!-- SITES -->
-
-<section class="page" id="sites">
-
-  <div class="heading">
-    <div>
-      <div class="eyebrow">WORKSPACE</div>
-      <h1>Meus sites</h1>
-      <p class="muted">Gerencie seus projetos.</p>
+    <div class="editor-toolbar">
+     <select id="projectSelect"></select>
+     <select id="fileSelect">
+      <option value="html">HTML</option>
+      <option value="css">CSS</option>
+      <option value="js">JavaScript</option>
+     </select>
+     <button class="btn secondary small" id="save">Salvar</button>
+     <button class="btn primary small" id="export">Exportar HTML</button>
+     <span class="subtitle" id="saveStatus">Salvo</span>
     </div>
-    <button class="btn primary" id="newProject2">＋ Criar projeto</button>
-  </div>
-
-  <div class="project-list" id="allProjects"></div>
-
-</section>
-
-<!-- EDITOR -->
-
-<section class="page" id="editor">
-
-  <div class="heading">
-    <div>
-      <div class="eyebrow">DESENVOLVIMENTO</div>
-      <h1>Editor de código</h1>
-      <p class="muted">Edite seu site e veja o resultado.</p>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <select id="projectSelect"></select>
-      <select id="fileSelect">
-        <option value="html">HTML</option>
-        <option value="css">CSS</option>
-        <option value="js">JavaScript</option>
-      </select>
-      <button class="btn secondary" id="save">Salvar</button>
-      <button class="btn primary" id="export">Exportar</button>
-    </div>
-  </div>
-
-  <div class="editor-layout">
-    <div class="editor-panel">
-      <div class="panel-header">
-        <span>ARQUIVO DE CÓDIGO</span>
-        <span id="language">HTML</span>
+    <div class="editor-layout">
+     <div class="editor-panel">
+      <div class="panel-head"><b>EDITOR</b><span id="language">HTML</span></div>
+      <div class="suggestions" id="suggestions"></div>
+      <div class="code-wrap">
+       <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Comece a escrever seu código..."></textarea>
       </div>
-      <textarea id="code" spellcheck="false" placeholder="Seu código aparecerá aqui..."></textarea>
+     </div>
+     <div class="editor-panel">
+      <div class="panel-head"><b>VISUALIZAÇÃO</b><span>Live Preview</span></div>
+      <iframe id="preview" sandbox="allow-scripts" title="Pré-visualização do projeto"></iframe>
+     </div>
     </div>
+   </section>
 
-    <div class="editor-panel">
-      <div class="panel-header">
-        <span>PRÉ-VISUALIZAÇÃO</span>
-        <button class="btn secondary" id="refresh">↻ Atualizar</button>
-      </div>
-      <iframe id="preview" title="Prévia do site" sandbox="allow-scripts"></iframe>
-    </div>
+   <section class="page" id="templates">
+    <h1>Modelos</h1>
+    <p class="subtitle">Escolha uma estrutura inicial.</p>
+    <div class="grid" id="templateList"></div>
+   </section>
+
+   <section class="page" id="settings">
+    <h1>Configurações</h1>
+    <p class="subtitle">Sua conta Nexus.</p>
+    <div class="notice">Seus projetos são armazenados no banco SQLite do servidor e vinculados à sua conta.</div>
+    <div class="card"><h3>Conta</h3><p id="settingsEmail"></p><p>As senhas são armazenadas usando bcrypt. A recuperação de senha por e-mail ainda não está implementada.</p></div>
+   </section>
   </div>
-
-  <p class="muted">Os projetos são salvos localmente. Exporte os três arquivos para publicar seu site.</p>
-
+ </main>
 </section>
 
-<!-- MODELOS -->
-
-<section class="page" id="modelos">
-
-  <div class="heading">
-    <div>
-      <div class="eyebrow">PONTO DE PARTIDA</div>
-      <h1>Modelos de sites</h1>
-      <p class="muted">Escolha uma estrutura inicial.</p>
-    </div>
-  </div>
-
-  <div class="templates" id="templates"></div>
-
-</section>
-
-<!-- SEGURANÇA -->
-
-<section class="page" id="seguranca">
-
-  <div class="heading">
-    <div>
-      <div class="eyebrow">PROTEÇÃO</div>
-      <h1>Segurança</h1>
-      <p class="muted">Verifique alguns padrões no código do seu projeto.</p>
-    </div>
-    <button class="btn primary" id="check">Executar análise</button>
-  </div>
-
-  <div class="notice">
-    <div>!</div>
-    <div>
-      <b>Limite da análise</b>
-      <p>Esta ferramenta examina somente os arquivos locais. Não testa servidores nem garante que um site seja seguro.</p>
-    </div>
-  </div>
-
-  <div id="results" class="project-list">
-    <div class="empty">Selecione executar análise.</div>
-  </div>
-
-</section>
-
-<!-- CONFIGURAÇÕES -->
-
-<section class="page" id="config">
-
-  <div class="heading">
-    <div>
-      <div class="eyebrow">PREFERÊNCIAS</div>
-      <h1>Configurações</h1>
-      <p class="muted">Gerencie seus dados locais.</p>
-    </div>
-  </div>
-
-  <div class="settings-card">
-    <h2>Backup</h2>
-    <p class="muted">Baixe uma cópia dos seus projetos ou restaure um backup anterior.</p>
-    <button class="btn secondary" id="backup">Baixar backup</button>
-    <label class="btn secondary">
-      Restaurar backup
-      <input type="file" id="restore" accept="application/json" hidden>
-    </label>
-  </div>
-
-  <div class="settings-card">
-    <h2>Armazenamento</h2>
-    <p class="muted">Os projetos ficam armazenados neste navegador e não são sincronizados entre dispositivos.</p>
-    <button class="btn danger" id="deleteAll">Apagar todos os projetos</button>
-  </div>
-
-  <div class="settings-card">
-    <h2>Sobre a Nexus</h2>
-    <p class="muted">Nexus Web Studio é uma plataforma inicial de desenvolvimento de sites. Hospedagem de servidores, domínios, e-mails e contas online ainda não estão disponíveis.</p>
-  </div>
-
-</section>
-
-<footer class="footer">
-  © <span id="year"></span> NEXUS TECHNOLOGY
-  <br><br>
-  Desenvolvido para criar.
-</footer>
-
-</main>
-</div>
-
-<div class="toast" id="toast"></div>
+<div id="toast" role="status"></div>
 
 <script>
 "use strict";
 
-const KEY = "nexus_projects_v1";
+let csrf="";
+let user=null;
+let projects=[];
+let currentId=null;
+let currentFile="html";
+let saveTimer=null;
+let previewTimer=null;
 
-const $ = selector => document.querySelector(selector);
+const $=s=>document.querySelector(s);
 
-const templates = {
+async function api(url,options={}) {
+ const headers={"Content-Type":"application/json",...(options.headers||{})};
+ if(options.method && options.method!=="GET") headers["X-CSRF-Token"]=csrf;
+ const response=await fetch(url,{
+  ...options,headers,credentials:"same-origin"
+ });
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok) throw Error(data.error||"Erro no servidor.");
+ if(data.csrf) csrf=data.csrf;
+ return data;
+}
 
-blank: {
-html:`<!DOCTYPE html>
+function toast(message){
+ const el=$("#toast");
+ el.textContent=message;
+ el.style.display="block";
+ clearTimeout(toast.timer);
+ toast.timer=setTimeout(()=>el.style.display="none",2800);
+}
+
+function authMessage(message,error=false){
+ const el=$("#authMessage");
+ el.textContent=message;
+ el.classList.remove("hidden","error");
+ if(error)el.classList.add("error");
+}
+
+function showAuth(register=false){
+ $("#loginForm").classList.toggle("hidden",register);
+ $("#registerForm").classList.toggle("hidden",!register);
+ $("#authMessage").classList.add("hidden");
+}
+
+$("#showRegister").onclick=()=>showAuth(true);
+$("#showLogin").onclick=()=>showAuth(false);
+
+$("#registerForm").onsubmit=async e=>{
+ e.preventDefault();
+ const name=$("#regName").value.trim();
+ const email=$("#regEmail").value.trim();
+ const password=$("#regPassword").value;
+ const confirm=$("#regConfirm").value;
+
+ if(password!==confirm)return authMessage("As senhas não correspondem.",true);
+ if(password.length<12)return authMessage("Use pelo menos 12 caracteres.",true);
+
+ const button=e.submitter;
+ button.disabled=true;
+ button.textContent="Criando conta...";
+
+ try{
+  await api("/api/register",{
+   method:"POST",
+   body:JSON.stringify({name,email,password})
+  });
+  await startApp();
+  toast("Conta criada com sucesso.");
+ }catch(err){
+  authMessage(err.message,true);
+ }finally{
+  button.disabled=false;
+  button.textContent="Criar minha conta";
+ }
+};
+
+$("#loginForm").onsubmit=async e=>{
+ e.preventDefault();
+ const button=e.submitter;
+ button.disabled=true;
+ button.textContent="Entrando...";
+
+ try{
+  await api("/api/login",{
+   method:"POST",
+   body:JSON.stringify({
+    email:$("#loginEmail").value.trim(),
+    password:$("#loginPassword").value
+   })
+  });
+  await startApp();
+  toast("Bem-vindo à Nexus.");
+ }catch(err){
+  authMessage(err.message,true);
+ }finally{
+  button.disabled=false;
+  button.textContent="Entrar na Nexus";
+ }
+};
+
+async function logout(){
+ try{
+  await api("/api/logout",{method:"POST"});
+ }catch(err){
+  toast(err.message);
+ }
+ user=null;
+ projects=[];
+ $("#app").classList.add("hidden");
+ $("#auth").classList.remove("hidden");
+ showAuth(false);
+}
+
+$("#logout").onclick=logout;
+
+async function startApp(){
+ const result=await api("/api/me");
+ user=result.user;
+ if(!user)return;
+ $("#auth").classList.add("hidden");
+ $("#app").classList.remove("hidden");
+ $("#accountName").textContent=user.name;
+ $("#accountEmail").textContent=user.email;
+ $("#settingsEmail").textContent=user.email;
+ await loadProjects();
+ openPage("home");
+}
+
+async function initialize(){
+ try{
+  const result=await api("/api/csrf");
+  csrf=result.token;
+  const me=await api("/api/me");
+  if(me.user)await startApp();
+ }catch(err){
+  authMessage("Não foi possível conectar ao servidor. Verifique se o Python está iniciado.",true);
+ }
+}
+
+function openPage(name){
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ document.querySelectorAll(".nav").forEach(p=>p.classList.remove("active"));
+ $("#"+name).classList.add("active");
+ const button=document.querySelector(`[data-page="${name}"]`);
+ if(button)button.classList.add("active");
+ $("#sidebar").classList.remove("open");
+ if(name==="editor")loadEditor();
+}
+
+document.querySelectorAll("[data-page]").forEach(b=>{
+ b.onclick=()=>openPage(b.dataset.page);
+});
+document.querySelectorAll("[data-go]").forEach(b=>{
+ b.onclick=()=>openPage(b.dataset.go);
+});
+$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
+
+const templates={
+ blank:{
+  name:"Site em branco",
+  description:"Comece do zero.",
+  html:`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -694,35 +510,23 @@ html:`<!DOCTYPE html>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<main>
 <h1>Meu primeiro site</h1>
-<p>Desenvolvido com a Nexus.</p>
-<button id="hello">Clique aqui</button>
-</main>
+<p>Criado com a Nexus.</p>
+<button id="botao">Clique aqui</button>
 <script src="script.js"><\/script>
 </body>
 </html>`,
-css:`body {
-  font-family:Arial,sans-serif;
-  background:#f4f4f8;
-  color:#222;
-  padding:40px;
-}
-button {
-  background:#702eff;
-  color:white;
-  border:0;
-  padding:12px 20px;
-  border-radius:7px;
-  cursor:pointer;
-}`,
-js:`document.querySelector("#hello")?.addEventListener("click",()=>{
-  alert("Seu site está funcionando!");
+  css:`body{font-family:Arial;padding:40px;background:#f5f5fa}
+h1{color:#673de6}
+button{padding:12px 20px;background:#673de6;color:white;border:0;border-radius:6px}`,
+  js:`document.querySelector("#botao").addEventListener("click",()=>{
+ alert("Funcionando!");
 });`
-},
-
-business: {
-html:`<!DOCTYPE html>
+ },
+ business:{
+  name:"Site empresarial",
+  description:"Apresente sua empresa.",
+  html:`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -731,34 +535,21 @@ html:`<!DOCTYPE html>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>
-<strong>MINHA EMPRESA</strong>
-<nav><a href="#sobre">Sobre</a><a href="#servicos">Serviços</a></nav>
-</header>
-<section class="hero">
-<h1>Transforme suas ideias.</h1>
-<p>Uma apresentação profissional para sua empresa.</p>
-<a href="#sobre">Conheça nossa empresa</a>
-</section>
-<section id="sobre"><h2>Sobre nós</h2><p>Conte sua história.</p></section>
-<section id="servicos"><h2>Nossos serviços</h2><p>Apresente seus serviços.</p></section>
+<header><b>MINHA EMPRESA</b></header>
+<main><h1>Transforme suas ideias.</h1><p>Conheça nossa empresa.</p></main>
 <script src="script.js"><\/script>
 </body>
 </html>`,
-css:`*{box-sizing:border-box}
-body{margin:0;font-family:Arial,sans-serif;color:#222}
-header{padding:22px 8%;display:flex;justify-content:space-between}
-nav{display:flex;gap:20px}
-a{color:inherit}
-.hero{padding:100px 10%;background:#eee8ff}
-.hero h1{font-size:50px}
-.hero p{font-size:18px}
-section:not(.hero){padding:50px 10%}`,
-js:`console.log("Site empresarial carregado.");`
-},
-
-portfolio: {
-html:`<!DOCTYPE html>
+  css:`body{margin:0;font-family:Arial;color:#222}
+header{padding:25px;border-bottom:1px solid #ddd}
+main{padding:100px 10%;background:#eee8ff}
+h1{font-size:45px}`,
+  js:`console.log("Site empresarial carregado");`
+ },
+ portfolio:{
+  name:"Portfólio",
+  description:"Mostre seus projetos.",
+  html:`<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
@@ -767,431 +558,364 @@ html:`<!DOCTYPE html>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header>PORTFÓLIO</header>
-<main>
-<p>OLÁ, EU SOU</p>
-<h1>Seu nome.</h1>
-<p>Desenvolvedor e criador de projetos.</p>
-<h2>Meus projetos</h2>
-<article><h3>Projeto 01</h3><p>Descrição do projeto.</p></article>
-<article><h3>Projeto 02</h3><p>Descrição do projeto.</p></article>
-</main>
+<main><p>OLÁ, EU SOU</p><h1>Seu nome.</h1><h2>Meus projetos</h2></main>
 <script src="script.js"><\/script>
 </body>
 </html>`,
-css:`body{margin:0;background:#111;color:white;font-family:Arial;padding:30px}
-main{max-width:800px;margin:70px auto}
-h1{font-size:65px;color:#a16aff}
-article{padding:20px;border:1px solid #393346;margin:15px 0;border-radius:8px}`,
-js:`console.log("Portfólio carregado.");`
-},
-
-product: {
-html:`<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Meu produto</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<header><strong>PRODUTO</strong></header>
-<main>
-<h1>Uma solução para você.</h1>
-<p>Apresente seu produto e seus benefícios.</p>
-<button id="more">Saiba mais</button>
-</main>
-<script src="script.js"><\/script>
-</body>
-</html>`,
-css:`body{font-family:Arial,sans-serif;margin:0;color:#222}
-header{padding:25px 8%;border-bottom:1px solid #ddd}
-main{padding:100px 10%;background:#f1edff}
-h1{font-size:50px}
-button{background:#702eff;color:white;border:0;padding:14px 22px;border-radius:7px}`,
-js:`document.querySelector("#more")?.addEventListener("click",()=>{
-  alert("Adicione aqui as informações do seu produto.");
-});`
-}
-
+  css:`body{background:#171522;color:white;font-family:Arial;padding:40px}
+main{max-width:800px;margin:60px auto}
+h1{font-size:60px;color:#a68aff}`,
+  js:`console.log("Portfólio carregado");`
+ }
 };
 
-let projects = load();
-let currentId = projects[0]?.id || null;
-let currentFile = "html";
-
-function load() {
-  try {
-    const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-    return Array.isArray(data) ? data : [];
-  } catch {
-    return [];
-  }
+function project(){
+ return projects.find(p=>p.id===currentId);
 }
 
-function saveData() {
-  localStorage.setItem(KEY, JSON.stringify(projects));
-  render();
+async function loadProjects(){
+ const result=await api("/api/projects");
+ projects=result.projects;
+ currentId=projects[0]?.id||null;
+ renderProjects();
+ loadEditor();
 }
 
-function current() {
-  return projects.find(p => p.id === currentId);
-}
-
-function id() {
-  return Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-}
-
-function notify(message) {
-  const t = $("#toast");
-  t.textContent = message;
-  t.classList.add("show");
-  clearTimeout(notify.timer);
-  notify.timer = setTimeout(()=>t.classList.remove("show"),2500);
-}
-
-function safe(value) {
-  return String(value).replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
-
-function createProject(name, template) {
-  if (!name.trim()) return;
-
-  const data = templates[template] || templates.blank;
-
-  const project = {
-    id:id(),
-    name:name.trim(),
-    created:Date.now(),
-    updated:Date.now(),
-    files:{...data}
-  };
-
-  projects.unshift(project);
-  currentId = project.id;
-
-  saveData();
+async function createProject(template="blank"){
+ const name=prompt("Nome do projeto:");
+ if(name===null||!name.trim())return;
+ const model=templates[template];
+ const p={
+  id:crypto.randomUUID(),
+  name:name.trim().slice(0,60),
+  files:{html:model.html,css:model.css,js:model.js}
+ };
+ try{
+  await api("/api/projects",{
+   method:"POST",body:JSON.stringify(p)
+  });
+  await loadProjects();
+  currentId=p.id;
+  renderProjects();
   openPage("editor");
   loadEditor();
-
-  notify("Projeto criado!");
+  toast("Projeto criado.");
+ }catch(err){toast(err.message);}
 }
 
-function render() {
-  $("#totalProjects").textContent = projects.length;
+$("#createProject").onclick=()=>createProject();
+$("#heroCreate").onclick=()=>createProject();
 
-  const list = projects.map(p=>`
-    <article class="project">
-      <h3>${safe(p.name)}</h3>
-      <p>Atualizado em ${new Date(p.updated).toLocaleDateString("pt-BR")}</p>
-      <div class="project-actions">
-        <button class="btn secondary" data-open="${p.id}">Abrir</button>
-        <button class="btn danger" data-delete="${p.id}">Excluir</button>
-      </div>
-    </article>
-  `).join("");
+function renderProjects(){
+ $("#projectCount").textContent=projects.length;
+ const list=$("#projectList");
+ list.replaceChildren();
 
-  $("#allProjects").innerHTML = list || '<div class="empty">Nenhum projeto criado.</div>';
+ if(!projects.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="Você ainda não possui projetos.";
+  list.append(empty);
+ }
 
-  $("#recent").innerHTML = projects.slice(0,3).map(p=>`
-    <article class="project">
-      <b>${safe(p.name)}</b>
-      <p>Projeto Nexus</p>
-      <button class="btn secondary" data-open="${p.id}">Abrir projeto</button>
-    </article>
-  `).join("") || '<div class="empty">Seus projetos aparecerão aqui.</div>';
+ projects.forEach(p=>{
+  const card=document.createElement("article");
+  card.className="project";
+  const title=document.createElement("h3");
+  title.textContent=p.name;
+  const desc=document.createElement("p");
+  desc.textContent="Última atualização: "+new Date(p.updated*1000).toLocaleString("pt-BR");
+  const actions=document.createElement("div");
+  actions.className="project-actions";
+  const open=document.createElement("button");
+  open.className="btn secondary small";
+  open.textContent="Abrir";
+  open.onclick=()=>{currentId=p.id;openPage("editor");};
+  const del=document.createElement("button");
+  del.className="btn small";
+  del.style.background="#ffeded";
+  del.style.color="#a33";
+  del.textContent="Excluir";
+  del.onclick=()=>deleteProject(p.id);
+  actions.append(open,del);
+  card.append(title,desc,actions);
+  list.append(card);
+ });
 
-  document.querySelectorAll("[data-open]").forEach(b=>{
-    b.onclick=()=>{
-      currentId=b.dataset.open;
-      openPage("editor");
-      loadEditor();
-    };
+ const select=$("#projectSelect");
+ select.replaceChildren();
+ projects.forEach(p=>{
+  const option=document.createElement("option");
+  option.value=p.id;
+  option.textContent=p.name;
+  select.append(option);
+ });
+ if(currentId&&projects.some(p=>p.id===currentId))select.value=currentId;
+}
+
+async function deleteProject(id){
+ if(!confirm("Excluir este projeto?"))return;
+ try{
+  await api("/api/projects/"+encodeURIComponent(id),{method:"DELETE"});
+  await loadProjects();
+  toast("Projeto excluído.");
+ }catch(err){toast(err.message);}
+}
+
+$("#projectSelect").onchange=()=>{
+ saveCurrent();
+ currentId=$("#projectSelect").value;
+ loadEditor();
+};
+
+function loadEditor(){
+ const p=project();
+ if(!p){
+  $("#code").value="";
+  $("#preview").srcdoc="<p style='font-family:Arial;padding:20px'>Crie um projeto para começar.</p>";
+  return;
+ }
+ $("#projectSelect").value=p.id;
+ $("#fileSelect").value=currentFile;
+ $("#code").value=p.files[currentFile];
+ $("#language").textContent=currentFile.toUpperCase();
+ renderSuggestions();
+ updatePreview();
+}
+
+$("#fileSelect").onchange=()=>{
+ saveCurrent();
+ currentFile=$("#fileSelect").value;
+ loadEditor();
+};
+
+async function saveCurrent(){
+ const p=project();
+ if(!p)return;
+ clearTimeout(saveTimer);
+ p.files[currentFile]=$("#code").value;
+ $("#saveStatus").textContent="Salvando...";
+ try{
+  await api("/api/projects",{
+   method:"POST",
+   body:JSON.stringify(p)
   });
-
-  document.querySelectorAll("[data-delete]").forEach(b=>{
-    b.onclick=()=>{
-      if(!confirm("Deseja excluir este projeto?")) return;
-      projects=projects.filter(p=>p.id!==b.dataset.delete);
-      if(currentId===b.dataset.delete) currentId=projects[0]?.id||null;
-      saveData();
-      loadEditor();
-      notify("Projeto excluído.");
-    };
-  });
-
-  const select=$("#projectSelect");
-  select.innerHTML=projects.map(p=>`<option value="${p.id}">${safe(p.name)}</option>`).join("");
-
-  if(current()) select.value=currentId;
+  p.updated=Math.floor(Date.now()/1000);
+  $("#saveStatus").textContent="Salvo";
+ }catch(err){
+  $("#saveStatus").textContent="Erro ao salvar";
+  toast(err.message);
+ }
 }
 
-function openPage(name) {
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  document.querySelectorAll(".nav").forEach(p=>p.classList.remove("active"));
+$("#save").onclick=async()=>{
+ await saveCurrent();
+ await loadProjects();
+ toast("Projeto salvo.");
+};
 
-  const page=$("#"+name);
-  if(!page) return;
+function makePreview(){
+ const p=project();
+ if(!p)return;
+ let html=p.files.html;
+ const css=p.files.css.replace(/<\/style/gi,"<\\/style");
+ const js=p.files.js.replace(/<\/script/gi,"<\\/script");
 
-  page.classList.add("active");
+ if(/<link[^>]+href=["']style\.css["'][^>]*>/i.test(html)){
+  html=html.replace(/<link[^>]+href=["']style\.css["'][^>]*>/i,
+   `<style>${css}</style>`);
+ }else{
+  html=html.replace("</head>",`<style>${css}</style></head>`);
+ }
 
-  const button=document.querySelector(`[data-page="${name}"]`);
-  if(button) button.classList.add("active");
-
-  const labels={
-    inicio:"Visão geral",
-    sites:"Meus sites",
-    editor:"Editor de código",
-    modelos:"Modelos",
-    seguranca:"Segurança",
-    config:"Configurações"
-  };
-
-  $("#breadcrumb").textContent=labels[name];
-  $("#sidebar").classList.remove("open");
-
-  if(name==="editor") loadEditor();
+ const scriptPattern=/<script[^>]+src=["']script\.js["'][^>]*><\/script>/i;
+ if(scriptPattern.test(html)){
+  html=html.replace(scriptPattern,`<script>${js}<\/script>`);
+ }else{
+  html=html.replace("</body>",`<script>${js}<\/script></body>`);
+ }
+ return html;
 }
 
-document.querySelectorAll("[data-page]").forEach(button=>{
-  button.onclick=()=>openPage(button.dataset.page);
-});
+function updatePreview(){
+ const html=makePreview();
+ if(html!==undefined)$("#preview").srcdoc=html;
+}
 
-document.querySelectorAll("[data-go]").forEach(button=>{
-  button.onclick=()=>openPage(button.dataset.go);
-});
+function scheduleChanges(){
+ const p=project();
+ if(!p)return;
+ p.files[currentFile]=$("#code").value;
+ $("#saveStatus").textContent="Alterações pendentes...";
+ clearTimeout(previewTimer);
+ clearTimeout(saveTimer);
+ previewTimer=setTimeout(updatePreview,350);
+ saveTimer=setTimeout(async()=>{
+  await saveCurrent();
+  await loadProjects();
+ },1000);
+}
 
-function loadEditor() {
-  const p=current();
+/* AUTOCOMPLETAR */
 
-  if(!p) {
-    $("#code").value="";
-    $("#preview").srcdoc="<p style='font-family:Arial;padding:20px'>Crie um projeto para começar.</p>";
-    return;
+const tagNames=[
+ "div","header","footer","main","section","article","nav",
+ "h1","h2","h3","p","span","strong","button","a",
+ "form","label","input","textarea","select","option",
+ "ul","ol","li","table","tr","td","th","video","audio",
+ "img","iframe","script","style"
+];
+
+const suggestions={
+ html:tagNames,
+ css:["color","background","display","flex","grid","margin",
+ "padding","border","border-radius","font-size","width","height",
+ "position","justify-content","align-items","box-shadow"],
+ js:["const","let","function","if","else","for","while",
+ "addEventListener","querySelector","getElementById",
+ "classList","textContent","innerHTML","console.log"]
+};
+
+function renderSuggestions(){
+ const box=$("#suggestions");
+ box.replaceChildren();
+ const items=suggestions[currentFile]||[];
+ items.forEach(item=>{
+  const b=document.createElement("button");
+  b.textContent=item;
+  b.onclick=()=>insertSuggestion(item);
+  box.append(b);
+ });
+}
+
+function insertSuggestion(value){
+ const el=$("#code");
+ const start=el.selectionStart;
+ const end=el.selectionEnd;
+ let insertion=value;
+ let cursor=start+value.length;
+
+ if(currentFile==="html"){
+  insertion="<"+value+"></"+value+">";
+  cursor=start+value.length+2;
+ }else if(currentFile==="css"){
+  insertion=value+": ;";
+  cursor=start+value.length+2;
+ }else{
+  insertion=value;
+ }
+ el.setRangeText(insertion,start,end,"end");
+ el.focus();
+ el.setSelectionRange(cursor,cursor);
+ scheduleChanges();
+}
+
+function handleAutoComplete(e){
+ const el=e.target;
+ const start=el.selectionStart;
+ const end=el.selectionEnd;
+ const value=el.value;
+
+ if(e.key==="Tab"){
+  e.preventDefault();
+  el.setRangeText("  ",start,end,"end");
+  scheduleChanges();
+  return;
+ }
+
+ const pairs={"(":")","[":"]","{":"}","\"":"\"","'":"'","`":"`"};
+
+ if(pairs[e.key]){
+  e.preventDefault();
+  el.setRangeText(e.key+pairs[e.key],start,end,"end");
+  el.setSelectionRange(start+1,start+1);
+  scheduleChanges();
+  return;
+ }
+
+ if(e.key==="Enter"&&start===end){
+  e.preventDefault();
+  const line=value.slice(0,start).split("\n").pop();
+  const indent=line.match(/^\s*/)[0];
+  const extra=/\{\s*$/.test(line)?"  ":"";
+  const insert="\n"+indent+extra;
+  el.setRangeText(insert,start,end,"end");
+  scheduleChanges();
+  return;
+ }
+
+ if(e.key===">"&&currentFile==="html"){
+  const before=value.slice(0,start);
+  const match=before.match(/<([a-zA-Z][a-zA-Z0-9-]*)$/);
+
+  if(match&&!before.endsWith("/")){
+   const tag=match[1].toLowerCase();
+   const voidTags=["area","base","br","col","embed","hr","img",
+    "input","link","meta","param","source","track","wbr"];
+
+   if(!voidTags.includes(tag)){
+    const next=value.slice(end);
+    if(!next.startsWith("</"+tag+">")){
+     e.preventDefault();
+     el.setRangeText("></"+tag+">",start,end,"end");
+     el.setSelectionRange(start+1,start+1);
+     scheduleChanges();
+     return;
+    }
+   }
   }
+ }
 
-  $("#projectSelect").value=currentId;
-  $("#fileSelect").value=currentFile;
-  $("#code").value=p.files[currentFile];
-  $("#language").textContent=currentFile.toUpperCase();
-
-  updatePreview();
-}
-
-function saveCurrent() {
-  const p=current();
-  if(!p) return;
-
-  p.files[currentFile]=$("#code").value;
-  p.updated=Date.now();
-
-  localStorage.setItem(KEY,JSON.stringify(projects));
-  render();
-}
-
-function updatePreview() {
-  const p=current();
-  if(!p) return;
-
-  let html=p.files.html;
-  const css=p.files.css.replace(/<\/style/gi,"<\\/style");
-  const js=p.files.js.replace(/<\/script/gi,"<\\/script");
-
-  if(/<link[^>]+href=["']style\.css["'][^>]*>/i.test(html)) {
-    html=html.replace(/<link[^>]+href=["']style\.css["'][^>]*>/i,
-      `<style>${css}</style>`);
-  } else {
-    html=html.replace("</head>",`<style>${css}</style></head>`);
+ if(e.key==="Backspace"&&start===end){
+  const pair={"(":")","[":"]","{":"}","\"":"\"","'":"'","`":"`"};
+  if(pair[value[start]]&&value[start-1]===Object.keys(pair).find(k=>pair[k]===value[start])){
+   e.preventDefault();
+   el.setRangeText("",start-1,start+1,"end");
+   scheduleChanges();
+   return;
   }
+ }
 
-  if(/<script[^>]+src=["']script\.js["'][^>]*><\/script>/i.test(html)) {
-    html=html.replace(/<script[^>]+src=["']script\.js["'][^>]*><\/script>/i,
-      `<script>${js}<\/script>`);
-  }
-
-  $("#preview").srcdoc=html;
 }
 
-$("#projectSelect").onchange=e=>{
-  saveCurrent();
-  currentId=e.target.value;
-  loadEditor();
-};
+$("#code").addEventListener("keydown",handleAutoComplete);
+$("#code").addEventListener("input",scheduleChanges);
 
-$("#fileSelect").onchange=e=>{
-  saveCurrent();
-  currentFile=e.target.value;
-  loadEditor();
-};
-
-$("#save").onclick=()=>{
-  saveCurrent();
-  notify("Projeto salvo.");
-};
-
-$("#refresh").onclick=()=>{
-  saveCurrent();
-  updatePreview();
-  notify("Prévia atualizada.");
-};
-
-$("#code").oninput=()=>{
-  $("#language").textContent=currentFile.toUpperCase()+" · Não salvo";
-};
-
-function download(name,content,type) {
-  const blob=new Blob([content],{type});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-  a.href=url;
-  a.download=name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
+/* EXPORTAÇÃO */
 
 $("#export").onclick=()=>{
-  saveCurrent();
-  const p=current();
-  if(!p) return notify("Crie um projeto primeiro.");
-
-  download("index.html",p.files.html,"text/html");
-  download("style.css",p.files.css,"text/css");
-  download("script.js",p.files.js,"text/javascript");
-
-  notify("Arquivos exportados.");
+ const html=makePreview();
+ if(!html)return;
+ const blob=new Blob([html],{type:"text/html"});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement("a");
+ a.href=url;
+ a.download="index.html";
+ a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
 };
 
-function showTemplates() {
-  const data=[
-    ["business","Site empresarial","Apresente sua empresa."],
-    ["portfolio","Portfólio","Mostre seus projetos."],
-    ["product","Página de produto","Apresente um produto."]
-  ];
-
-  $("#templates").innerHTML=data.map(([key,name,desc])=>`
-    <article class="template">
-      <h3>${name}</h3>
-      <p>${desc}</p>
-      <button class="btn primary" data-template="${key}">Usar modelo</button>
-    </article>
-  `).join("");
-
-  document.querySelectorAll("[data-template]").forEach(button=>{
-    button.onclick=()=>{
-      createProject(
-        button.dataset.template==="business"?"Minha empresa":
-        button.dataset.template==="portfolio"?"Meu portfólio":
-        "Meu produto",
-        button.dataset.template
-      );
-    };
-  });
+function renderTemplates(){
+ const box=$("#templateList");
+ box.replaceChildren();
+ Object.entries(templates).forEach(([key,item])=>{
+  const card=document.createElement("article");
+  card.className="card";
+  const h=document.createElement("h3");
+  h.textContent=item.name;
+  const p=document.createElement("p");
+  p.textContent=item.description;
+  const b=document.createElement("button");
+  b.className="btn primary small";
+  b.textContent="Usar modelo";
+  b.onclick=()=>createProject(key);
+  card.append(h,p,b);
+  box.append(card);
+ });
 }
 
-function runChecks() {
-  const p=current();
-
-  if(!p) {
-    $("#results").innerHTML='<div class="empty">Crie um projeto primeiro.</div>';
-    return;
-  }
-
-  const all=Object.values(p.files).join("\n");
-
-  const checks=[
-    ["Links HTTP",!/http:\/\/(?!localhost)/i.test(all),
-      "Prefira HTTPS em links externos."],
-    ["Uso de eval()",!/\beval\s*\(/.test(all),
-      "Evite executar texto como código."],
-    ["Possíveis segredos",!/(api[_-]?key|secret|password|token)\s*[:=]\s*["'][^"']{8,}/i.test(all),
-      "Revise possíveis chaves ou senhas no código."],
-    ["Uso de innerHTML",!/\binnerHTML\s*=/.test(all),
-      "Não insira conteúdo de usuários sem sanitização."]
-  ];
-
-  $("#results").innerHTML=checks.map(([name,ok,tip])=>`
-    <article class="project">
-      <b>${ok?"✓":"!"} ${name}: ${ok?"sem alerta detectado":"revisar"}</b>
-      <p>${ok?"Nenhum padrão simples foi identificado.":tip}</p>
-    </article>
-  `).join("");
-
-  notify("Verificação concluída.");
-}
-
-$("#check").onclick=runChecks;
-
-$("#newProject").onclick=$("#newProject2").onclick=()=>{
-  const name=prompt("Nome do seu projeto:");
-  if(name===null) return;
-  createProject(name,"blank");
-};
-
-$("#menu").onclick=()=>$("#sidebar").classList.toggle("open");
-
-$("#backup").onclick=()=>{
-  download(
-    "nexus-backup.json",
-    JSON.stringify({format:"nexus-backup-v1",projects},null,2),
-    "application/json"
-  );
-};
-
-$("#restore").onchange=e=>{
-  const file=e.target.files[0];
-  if(!file) return;
-
-  const reader=new FileReader();
-
-  reader.onload=()=>{
-    try {
-      const data=JSON.parse(reader.result);
-
-      if(data.format!=="nexus-backup-v1" || !Array.isArray(data.projects))
-        throw Error();
-
-      if(!confirm("Substituir os projetos atuais pelo backup?")) return;
-
-      projects=data.projects.filter(p=>
-        p && typeof p.name==="string" &&
-        p.files &&
-        typeof p.files.html==="string" &&
-        typeof p.files.css==="string" &&
-        typeof p.files.js==="string"
-      );
-
-      currentId=projects[0]?.id||null;
-      saveData();
-      loadEditor();
-      notify("Backup restaurado.");
-    } catch {
-      notify("Backup inválido.");
-    }
-  };
-
-  reader.readAsText(file);
-  e.target.value="";
-};
-
-$("#deleteAll").onclick=()=>{
-  if(!confirm("Apagar todos os projetos deste navegador?")) return;
-
-  projects=[];
-  currentId=null;
-  saveData();
-  loadEditor();
-  notify("Projetos apagados.");
-};
-
-$("#year").textContent=new Date().getFullYear();
-
-showTemplates();
-render();
-openPage("inicio");
-
+renderTemplates();
+initialize();
 </script>
 </body>
 </html>
