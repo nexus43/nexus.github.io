@@ -1,12 +1,12 @@
 
 "use strict";
 
-/* =========================================================
-   NEXUS — SISTEMA PRINCIPAL
-   Navegação, editor, projetos, QR Code, senhas e imagens.
-   ========================================================= */
-
 document.addEventListener("DOMContentLoaded", () => {
+
+    /* =========================================
+       NEXUS — CONFIGURAÇÕES
+    ========================================= */
+
     const $ = (selector) => document.querySelector(selector);
     const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -20,18 +20,48 @@ document.addEventListener("DOMContentLoaded", () => {
     let editor = null;
     let editorReady = false;
     let fallbackTextarea = null;
+    let currentCode = "";
     let currentImageUrl = null;
 
-    /* =====================================================
-       FUNÇÕES GERAIS
-       ===================================================== */
+    const defaultCode = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Meu projeto</title>
 
-    function showStatus(message, isError = false) {
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f4f5;
+            color: #18181b;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #6d28d9;
+        }
+    </style>
+</head>
+<body>
+    <h1>Olá, mundo!</h1>
+    <p>Meu primeiro projeto na NEXUS.</p>
+</body>
+</html>`;
+
+    currentCode = localStorage.getItem(STORAGE.code) || defaultCode;
+
+    /* =========================================
+       FUNÇÕES GERAIS
+    ========================================= */
+
+    function showStatus(message, error = false) {
         const status = $("#editorStatus");
+
         if (!status) return;
 
         status.textContent = message;
-        status.style.color = isError ? "#ff7070" : "#a78bfa";
+        status.style.color = error ? "#ff7070" : "#a78bfa";
     }
 
     function getCode() {
@@ -39,14 +69,20 @@ document.addEventListener("DOMContentLoaded", () => {
             return editor.getValue();
         }
 
-        return fallbackTextarea ? fallbackTextarea.value : "";
+        if (fallbackTextarea) {
+            return fallbackTextarea.value;
+        }
+
+        return currentCode;
     }
 
-    function setCode(value) {
+    function setCode(code) {
+        currentCode = String(code);
+
         if (editorReady && editor) {
-            editor.setValue(value);
+            editor.setValue(currentCode);
         } else if (fallbackTextarea) {
-            fallbackTextarea.value = value;
+            fallbackTextarea.value = currentCode;
         }
     }
 
@@ -54,35 +90,32 @@ document.addEventListener("DOMContentLoaded", () => {
         return $("#language")?.value || "html";
     }
 
-    function escapeHTML(value) {
-        return String(value).replace(/[&<>"']/g, (character) => ({
-            "&": "&amp;",
-            "<": "&lt;",
-            ">": "&gt;",
-            '"': "&quot;",
-            "'": "&#039;"
-        })[character]);
+    function getFilename() {
+        return $("#fileName")?.value.trim() || "projeto.txt";
     }
 
     function readProjects() {
         try {
-            const projects = JSON.parse(
+            const data = JSON.parse(
                 localStorage.getItem(STORAGE.projects) || "[]"
             );
 
-            return Array.isArray(projects) ? projects : [];
+            return Array.isArray(data) ? data : [];
         } catch {
             return [];
         }
     }
 
     function saveProjects(projects) {
-        localStorage.setItem(STORAGE.projects, JSON.stringify(projects));
+        localStorage.setItem(
+            STORAGE.projects,
+            JSON.stringify(projects)
+        );
     }
 
-    /* =====================================================
-       NAVEGAÇÃO ENTRE PÁGINAS
-       ===================================================== */
+    /* =========================================
+       NAVEGAÇÃO
+    ========================================= */
 
     const pageNames = {
         inicio: "Visão geral",
@@ -119,7 +152,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         if (pageId === "editor" && editorReady) {
-            setTimeout(() => editor.layout(), 50);
+            setTimeout(() => editor.layout(), 100);
         }
 
         if (pageId === "projetos") {
@@ -146,84 +179,105 @@ document.addEventListener("DOMContentLoaded", () => {
         link.addEventListener("click", (event) => {
             const pageId = link.getAttribute("href").slice(1);
 
-            if (document.getElementById(pageId)?.classList.contains("page")) {
+            if (
+                document.getElementById(pageId)?.classList.contains("page")
+            ) {
                 event.preventDefault();
                 navigateTo(pageId);
             }
         });
     });
 
-    const initialPage = location.hash.replace("#", "") || "inicio";
+    const initialPage = location.hash.slice(1) || "inicio";
     showPage(initialPage);
 
-    /* =====================================================
-       EDITOR MONACO
-       ===================================================== */
+    /* =========================================
+       EDITOR DE CÓDIGO — MONACO
+    ========================================= */
 
+    const editorContainer = $("#monacoEditor");
     const languageSelect = $("#language");
     const fileNameInput = $("#fileName");
 
-    const defaultCode = `<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Meu projeto</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #f4f4f5;
-            color: #18181b;
-            padding: 30px;
+    function prepareEditorArea() {
+        if (!editorContainer) {
+            console.error(
+                "NEXUS: não foi encontrado o elemento #monacoEditor no HTML."
+            );
+            return false;
         }
 
-        h1 {
-            color: #6d28d9;
-        }
-    </style>
-</head>
-<body>
-    <h1>Olá, mundo!</h1>
-    <p>Meu primeiro projeto na NEXUS.</p>
-</body>
-</html>`;
+        // O editor ocupa o espaço da mensagem de carregamento.
+        editorContainer.style.display = "block";
+        editorContainer.style.position = "relative";
+        editorContainer.style.width = "100%";
+        editorContainer.style.height = "680px";
+        editorContainer.style.minHeight = "680px";
+        editorContainer.style.maxHeight = "none";
+        editorContainer.style.overflow = "hidden";
+
+        return true;
+    }
 
     function createFallbackEditor() {
-        const container = $("#monacoEditor");
-        if (!container || fallbackTextarea) return;
+        if (!prepareEditorArea()) return;
 
-        container.innerHTML = "";
+        editorContainer.innerHTML = "";
 
         fallbackTextarea = document.createElement("textarea");
         fallbackTextarea.id = "nexusFallbackEditor";
         fallbackTextarea.spellcheck = false;
-        fallbackTextarea.value =
-            localStorage.getItem(STORAGE.code) || defaultCode;
+        fallbackTextarea.value = currentCode;
 
         fallbackTextarea.style.cssText = `
+            display: block;
             width: 100%;
             height: 100%;
-            min-height: 400px;
-            resize: vertical;
-            padding: 18px;
-            border: 0;
+            min-height: 680px;
+            box-sizing: border-box;
+            resize: none;
+            padding: 22px;
+            border: none;
             outline: none;
-            background: #101019;
+            background: #0e111b;
             color: #e4e4e7;
-            font: 14px/1.6 Consolas, monospace;
+            font: 15px/1.7 Consolas, monospace;
             tab-size: 4;
         `;
 
-        container.appendChild(fallbackTextarea);
+        fallbackTextarea.addEventListener("input", () => {
+            currentCode = fallbackTextarea.value;
+            showStatus("Alterações não salvas.");
+        });
+
+        editorContainer.appendChild(fallbackTextarea);
+
         showStatus("Editor alternativo carregado.");
     }
 
     function initializeMonaco() {
-        const container = $("#monacoEditor");
+        if (!prepareEditorArea()) return;
 
-        if (!container) return;
+        // Recupera as informações salvas.
+        const savedLanguage =
+            localStorage.getItem(STORAGE.language) || "html";
 
-        if (typeof window.require !== "function") {
+        const savedFilename =
+            localStorage.getItem(STORAGE.filename) || "index.html";
+
+        if (languageSelect) {
+            languageSelect.value = savedLanguage;
+        }
+
+        if (fileNameInput) {
+            fileNameInput.value = savedFilename;
+        }
+
+        // Se a biblioteca não carregar, usa o editor alternativo.
+        if (
+            typeof window.require !== "function" ||
+            !window.require.config
+        ) {
             createFallbackEditor();
             return;
         }
@@ -237,132 +291,135 @@ document.addEventListener("DOMContentLoaded", () => {
 
             window.require(
                 ["vs/editor/editor.main"],
-                () => {
+
+                function () {
                     try {
-                        const savedCode =
-                            localStorage.getItem(STORAGE.code) || defaultCode;
+                        // Remove a mensagem de carregamento.
+                        editorContainer.innerHTML = "";
 
-                        const savedLanguage =
-                            localStorage.getItem(STORAGE.language) || "html";
+                        // Cria o Monaco DENTRO do elemento correto.
+                        editor = window.monaco.editor.create(
+                            editorContainer,
+                            {
+                                value: currentCode,
+                                language: savedLanguage,
+                                theme: "vs-dark",
 
-                        if (languageSelect) {
-                            languageSelect.value = savedLanguage;
-                        }
+                                automaticLayout: true,
 
-                        if (fileNameInput) {
-                            fileNameInput.value =
-                                localStorage.getItem(STORAGE.filename) ||
-                                "index.html";
-                        }
+                                fontSize: 15,
+                                fontFamily: "Consolas, monospace",
 
-                        editor = window.monaco.editor.create(container, {
-                            value: savedCode,
-                            language: savedLanguage,
-                            theme: "vs-dark",
-                            automaticLayout: true,
-                            fontSize: 14,
-                            fontFamily: "Consolas, monospace",
-                            minimap: { enabled: false },
-                            scrollBeyondLastLine: false,
-                            tabSize: 4,
-                            wordWrap: "on",
-                            roundedSelection: false,
-                            renderWhitespace: "selection",
-                            bracketPairColorization: {
-                                enabled: true
-                            },
-                            autoClosingBrackets: "always",
-                            autoClosingQuotes: "always",
-                            formatOnPaste: true,
-                            formatOnType: true,
-                            suggestOnTriggerCharacters: true,
-                            quickSuggestions: true,
-                            padding: {
-                                top: 15,
-                                bottom: 15
+                                minimap: {
+                                    enabled: true
+                                },
+
+                                scrollBeyondLastLine: false,
+                                tabSize: 4,
+                                wordWrap: "on",
+
+                                roundedSelection: false,
+
+                                bracketPairColorization: {
+                                    enabled: true
+                                },
+
+                                autoClosingBrackets: "always",
+                                autoClosingQuotes: "always",
+
+                                formatOnPaste: true,
+                                formatOnType: true,
+
+                                suggestOnTriggerCharacters: true,
+                                quickSuggestions: true,
+
+                                padding: {
+                                    top: 18,
+                                    bottom: 18
+                                }
                             }
-                        });
+                        );
 
                         editorReady = true;
 
                         editor.onDidChangeModelContent(() => {
+                            currentCode = editor.getValue();
                             showStatus("Alterações não salvas.");
                         });
 
-                        showStatus("Editor carregado com sucesso.");
+                        // Força o tamanho correto após inicializar.
+                        setTimeout(() => {
+                            editor.layout();
+                        }, 200);
+
+                        showStatus("Ambiente de desenvolvimento pronto.");
+
                     } catch (error) {
-                        console.error("Erro ao iniciar o Monaco:", error);
+                        console.error("Erro ao criar o editor:", error);
                         createFallbackEditor();
                     }
                 },
-                (error) => {
-                    console.error("Erro ao carregar o Monaco:", error);
+
+                function (error) {
+                    console.error("Erro ao carregar Monaco:", error);
                     createFallbackEditor();
                 }
             );
+
         } catch (error) {
-            console.error(error);
+            console.error("Erro de inicialização:", error);
             createFallbackEditor();
         }
     }
 
     initializeMonaco();
 
-    if (languageSelect) {
-        languageSelect.addEventListener("change", () => {
-            const language = getLanguage();
+    // Troca a linguagem do editor.
+    languageSelect?.addEventListener("change", () => {
+        const language = getLanguage();
 
-            if (editorReady && editor) {
-                window.monaco.editor.setModelLanguage(
-                    editor.getModel(),
-                    language
-                );
-            }
+        localStorage.setItem(STORAGE.language, language);
 
-            localStorage.setItem(STORAGE.language, language);
-            showStatus(`Linguagem alterada para ${language}.`);
-        });
-    }
-
-    if (fileNameInput) {
-        fileNameInput.addEventListener("input", () => {
-            localStorage.setItem(
-                STORAGE.filename,
-                fileNameInput.value
+        if (editorReady && editor) {
+            window.monaco.editor.setModelLanguage(
+                editor.getModel(),
+                language
             );
-        });
-    }
+        }
 
-    /* =====================================================
+        showStatus(`Linguagem alterada para ${language}.`);
+    });
+
+    // Salva o nome do arquivo.
+    fileNameInput?.addEventListener("input", () => {
+        localStorage.setItem(STORAGE.filename, getFilename());
+    });
+
+    /* =========================================
        SALVAR CÓDIGO
-       ===================================================== */
+    ========================================= */
 
     $("#saveCode")?.addEventListener("click", () => {
         try {
-            localStorage.setItem(STORAGE.code, getCode());
+            currentCode = getCode();
+
+            localStorage.setItem(STORAGE.code, currentCode);
             localStorage.setItem(STORAGE.language, getLanguage());
+            localStorage.setItem(STORAGE.filename, getFilename());
 
-            localStorage.setItem(
-                STORAGE.filename,
-                fileNameInput?.value || "projeto"
-            );
-
-            showStatus("Projeto salvo neste dispositivo.");
+            showStatus("Código salvo neste dispositivo.");
         } catch (error) {
             console.error(error);
-            showStatus("Não foi possível salvar o projeto.", true);
+            showStatus("Erro ao salvar o código.", true);
         }
     });
 
-    /* =====================================================
-       BAIXAR ARQUIVO
-       ===================================================== */
+    /* =========================================
+       BAIXAR CÓDIGO
+    ========================================= */
 
     $("#downloadCode")?.addEventListener("click", () => {
-        const code = getCode();
-        const filename = fileNameInput?.value.trim() || "projeto.txt";
-
-        const blob = new Blob([code], {
+        const blob = new Blob([getCode()], {
             type: "text/plain;charset=utf-8"
         });
 
@@ -370,9 +427,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const anchor = document.createElement("a");
 
         anchor.href = url;
-        anchor.download = filename.includes(".")
-            ? filename
-            : `${filename}.txt`;
+        anchor.download = getFilename();
 
         document.body.appendChild(anchor);
         anchor.click();
@@ -383,39 +438,29 @@ document.addEventListener("DOMContentLoaded", () => {
         showStatus("Download iniciado.");
     });
 
-    /* =====================================================
-       EXECUTAR E PRÉ-VISUALIZAR
-       ===================================================== */
+    /* =========================================
+       PRÉ-VISUALIZAÇÃO
+    ========================================= */
 
     function buildPreview() {
-        const code = getCode();
-        const language = getLanguage();
         const preview = $("#preview");
 
         if (!preview) return;
+
+        const code = getCode();
+        const language = getLanguage();
 
         if (!["html", "css", "javascript"].includes(language)) {
             preview.srcdoc = `
                 <!DOCTYPE html>
                 <html lang="pt-BR">
-                <body style="
-                    font-family:Arial;
-                    padding:25px;
-                    color:#444;
-                ">
+                <body style="font-family:Arial;padding:25px;color:#444">
                     <h2>Pré-visualização indisponível</h2>
-                    <p>
-                        O editor reconhece essa linguagem, mas o
-                        GitHub Pages não executa esse código.
-                    </p>
-                    <p>
-                        Para executar essa linguagem será necessário
-                        um ambiente de execução apropriado.
-                    </p>
+                    <p>Esta linguagem pode ser editada no NEXUS,
+                    mas precisa de um ambiente de execução próprio.</p>
                 </body>
                 </html>
             `;
-
             return;
         }
 
@@ -434,9 +479,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 </head>
                 <body>
                     <h1>Pré-visualização CSS</h1>
-                    <p>Este texto usa o CSS do editor.</p>
-                    <button>Exemplo de botão</button>
-                    <div class="caixa">Exemplo de elemento</div>
+                    <p>Este texto utiliza o CSS escrito no editor.</p>
+                    <button>Botão de exemplo</button>
+                    <div class="caixa">Elemento de exemplo</div>
                 </body>
                 </html>
             `;
@@ -452,13 +497,13 @@ document.addEventListener("DOMContentLoaded", () => {
                 <meta charset="UTF-8">
                 <style>
                     body {
-                        font-family: Arial, sans-serif;
+                        font-family: Arial;
                         padding: 20px;
                     }
+
                     #resultado {
-                        margin-top: 20px;
                         padding: 12px;
-                        background: #f1f1f1;
+                        background: #eeeeee;
                         white-space: pre-wrap;
                     }
                 </style>
@@ -469,10 +514,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
                 <script>
                     const output = document.getElementById("resultado");
-                    const originalLog = console.log;
 
                     console.log = (...args) => {
-                        originalLog(...args);
                         output.textContent +=
                             "\\n" + args.map(String).join(" ");
                     };
@@ -497,25 +540,15 @@ document.addEventListener("DOMContentLoaded", () => {
         showStatus("Pré-visualização atualizada.");
     });
 
-    $("#refreshPreview")?.addEventListener("click", () => {
-        buildPreview();
-    });
+    $("#refreshPreview")?.addEventListener("click", buildPreview);
 
-    /* =====================================================
+    /* =========================================
        CRIADOR DE SITES
-       ===================================================== */
+    ========================================= */
 
-    const sitePage = $("#sites");
-
-    if (sitePage) {
-        const siteButton = sitePage.querySelector(
-            'button[data-action="create-site"]'
-        );
-
-        siteButton?.addEventListener("click", () => {
-            const starter = defaultCode;
-
-            setCode(starter);
+    $$('[data-action="create-site"]').forEach((button) => {
+        button.addEventListener("click", () => {
+            setCode(defaultCode);
 
             if (languageSelect) {
                 languageSelect.value = "html";
@@ -527,13 +560,13 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             navigateTo("editor");
-            showStatus("Modelo inicial carregado no editor.");
+            showStatus("Modelo de site carregado.");
         });
-    }
+    });
 
-    /* =====================================================
+    /* =========================================
        GERADOR DE QR CODE
-       ===================================================== */
+    ========================================= */
 
     function loadQRCodeLibrary() {
         return new Promise((resolve, reject) => {
@@ -542,22 +575,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const existing = document.querySelector(
-                'script[data-nexus-qrcode]'
-            );
-
-            if (existing) {
-                existing.addEventListener("load", resolve, { once: true });
-                existing.addEventListener("error", reject, { once: true });
-                return;
-            }
-
             const script = document.createElement("script");
 
             script.src =
                 "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 
-            script.dataset.nexusQrcode = "true";
             script.onload = resolve;
             script.onerror = reject;
 
@@ -574,7 +596,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const value = input.value.trim();
 
         if (!value) {
-            result.textContent = "Digite um texto ou link primeiro.";
+            result.textContent = "Digite um texto ou link.";
             return;
         }
 
@@ -583,19 +605,17 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        result.innerHTML = "Gerando QR Code...";
+        result.textContent = "Gerando QR Code...";
 
         try {
             await loadQRCodeLibrary();
 
             result.innerHTML = "";
 
-            const qrContainer = document.createElement("div");
-            qrContainer.id = "nexusQRCode";
+            const container = document.createElement("div");
+            result.appendChild(container);
 
-            result.appendChild(qrContainer);
-
-            new window.QRCode(qrContainer, {
+            new window.QRCode(container, {
                 text: value,
                 width: 220,
                 height: 220,
@@ -604,21 +624,16 @@ document.addEventListener("DOMContentLoaded", () => {
                 correctLevel: window.QRCode.CorrectLevel.H
             });
 
-            const downloadButton = document.createElement("button");
-            downloadButton.type = "button";
-            downloadButton.textContent = "Baixar QR Code";
+            const download = document.createElement("button");
+            download.textContent = "Baixar QR Code";
 
-            downloadButton.addEventListener("click", () => {
-                const image = qrContainer.querySelector("img");
-                const canvas = qrContainer.querySelector("canvas");
+            download.addEventListener("click", () => {
+                const canvas = container.querySelector("canvas");
+                const image = container.querySelector("img");
 
-                let url = null;
-
-                if (image?.src) {
-                    url = image.src;
-                } else if (canvas) {
-                    url = canvas.toDataURL("image/png");
-                }
+                const url = canvas
+                    ? canvas.toDataURL("image/png")
+                    : image?.src;
 
                 if (!url) return;
 
@@ -628,21 +643,22 @@ document.addEventListener("DOMContentLoaded", () => {
                 anchor.click();
             });
 
-            result.appendChild(downloadButton);
+            result.appendChild(download);
+
         } catch (error) {
             console.error(error);
             result.textContent =
-                "Não foi possível carregar o gerador. Verifique sua conexão.";
+                "Não foi possível carregar o gerador de QR Code.";
         }
     });
 
-    /* =====================================================
+    /* =========================================
        GERADOR DE SENHAS
-       ===================================================== */
+    ========================================= */
 
     function secureRandomInt(max) {
         if (!window.crypto?.getRandomValues) {
-            throw new Error("Navegador sem gerador seguro disponível.");
+            throw new Error("Gerador seguro indisponível.");
         }
 
         const range = 0x100000000;
@@ -659,7 +675,7 @@ document.addEventListener("DOMContentLoaded", () => {
         return value % max;
     }
 
-    function secureShuffle(array) {
+    function shuffle(array) {
         for (let i = array.length - 1; i > 0; i--) {
             const j = secureRandomInt(i + 1);
             [array[i], array[j]] = [array[j], array[i]];
@@ -669,14 +685,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     $("#generatePassword")?.addEventListener("click", () => {
-        const lengthInput = $("#passwordLength");
         const result = $("#passwordResult");
+        const lengthInput = $("#passwordLength");
 
-        if (!lengthInput || !result) return;
+        if (!result || !lengthInput) return;
 
-        const length = Math.min(
-            64,
-            Math.max(8, Number(lengthInput.value) || 16)
+        const length = Math.max(
+            8,
+            Math.min(64, Number(lengthInput.value) || 16)
         );
 
         let characters = "abcdefghijklmnopqrstuvwxyz";
@@ -700,11 +716,6 @@ document.addEventListener("DOMContentLoaded", () => {
             required.push(set[secureRandomInt(set.length)]);
         }
 
-        if (required.length > length) {
-            result.textContent = "Configuração inválida.";
-            return;
-        }
-
         try {
             const password = [...required];
 
@@ -714,12 +725,11 @@ document.addEventListener("DOMContentLoaded", () => {
                 );
             }
 
-            secureShuffle(password);
+            result.textContent = shuffle(password).join("");
 
-            result.textContent = password.join("");
         } catch (error) {
             console.error(error);
-            result.textContent = "Não foi possível gerar a senha.";
+            result.textContent = "Erro ao gerar senha.";
         }
     });
 
@@ -731,21 +741,18 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             await navigator.clipboard.writeText(password);
-            result.textContent = password;
             showStatus("Senha copiada.");
-        } catch {
-            showStatus(
-                "Não foi possível copiar. Selecione e copie manualmente.",
-                true
-            );
+        } catch (error) {
+            console.error(error);
+            showStatus("Não foi possível copiar a senha.", true);
         }
     });
 
-    /* =====================================================
+    /* =========================================
        CONVERSOR DE IMAGENS
-       ===================================================== */
+    ========================================= */
 
-    $("#convertImage")?.addEventListener("click", async () => {
+    $("#convertImage")?.addEventListener("click", () => {
         const input = $("#imageInput");
         const formatSelect = $("#imageFormat");
         const result = $("#imageResult");
@@ -755,12 +762,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const file = input.files?.[0];
 
         if (!file) {
-            result.textContent = "Selecione uma imagem primeiro.";
+            result.textContent = "Selecione uma imagem.";
             return;
         }
 
         if (!file.type.startsWith("image/")) {
-            result.textContent = "O arquivo selecionado não é uma imagem.";
+            result.textContent = "Arquivo inválido.";
             return;
         }
 
@@ -769,107 +776,98 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const format = formatSelect.value;
-        const mimeTypes = {
+        const formats = {
             png: "image/png",
             jpg: "image/jpeg",
             webp: "image/webp"
         };
 
-        const mime = mimeTypes[format];
+        const format = formatSelect.value;
+        const mime = formats[format];
 
         if (!mime) {
-            result.textContent = "Formato selecionado inválido.";
+            result.textContent = "Formato inválido.";
             return;
         }
 
-        result.textContent = "Convertendo imagem...";
+        result.textContent = "Convertendo...";
 
-        try {
-            const imageUrl = URL.createObjectURL(file);
-            const image = new Image();
+        const sourceUrl = URL.createObjectURL(file);
+        const image = new Image();
 
-            image.onload = () => {
-                try {
-                    const canvas = document.createElement("canvas");
+        image.onload = () => {
+            try {
+                const canvas = document.createElement("canvas");
 
-                    canvas.width = image.naturalWidth;
-                    canvas.height = image.naturalHeight;
+                canvas.width = image.naturalWidth;
+                canvas.height = image.naturalHeight;
 
-                    const context = canvas.getContext("2d");
+                const context = canvas.getContext("2d");
 
-                    if (!context) {
-                        throw new Error("Não foi possível criar o canvas.");
-                    }
-
-                    if (format === "jpg") {
-                        context.fillStyle = "#ffffff";
-                        context.fillRect(0, 0, canvas.width, canvas.height);
-                    }
-
-                    context.drawImage(image, 0, 0);
-
-                    canvas.toBlob((blob) => {
-                        URL.revokeObjectURL(imageUrl);
-
-                        if (!blob) {
-                            result.textContent =
-                                "Não foi possível converter essa imagem.";
-                            return;
-                        }
-
-                        if (currentImageUrl) {
-                            URL.revokeObjectURL(currentImageUrl);
-                        }
-
-                        currentImageUrl = URL.createObjectURL(blob);
-
-                        result.innerHTML = "";
-
-                        const preview = document.createElement("img");
-                        preview.src = currentImageUrl;
-                        preview.alt = "Imagem convertida";
-                        preview.style.cssText = `
-                            display:block;
-                            max-width:100%;
-                            max-height:250px;
-                            margin:12px 0;
-                            object-fit:contain;
-                        `;
-
-                        const download = document.createElement("a");
-                        download.href = currentImageUrl;
-                        download.download =
-                            `${file.name.replace(/\.[^.]+$/, "")}.${format}`;
-                        download.textContent = "Baixar imagem convertida";
-
-                        result.append(preview, download);
-                    }, mime, format === "jpg" ? 0.92 : undefined);
-                } catch (error) {
-                    URL.revokeObjectURL(imageUrl);
-                    console.error(error);
-                    result.textContent = "Erro ao converter a imagem.";
+                if (!context) {
+                    throw new Error("Canvas indisponível.");
                 }
-            };
 
-            image.onerror = () => {
-                URL.revokeObjectURL(imageUrl);
-                result.textContent = "Não foi possível abrir essa imagem.";
-            };
+                if (format === "jpg") {
+                    context.fillStyle = "#ffffff";
+                    context.fillRect(0, 0, canvas.width, canvas.height);
+                }
 
-            image.src = imageUrl;
-        } catch (error) {
-            console.error(error);
-            result.textContent = "Ocorreu um erro durante a conversão.";
-        }
+                context.drawImage(image, 0, 0);
+                URL.revokeObjectURL(sourceUrl);
+
+                canvas.toBlob((blob) => {
+                    if (!blob) {
+                        result.textContent = "Falha na conversão.";
+                        return;
+                    }
+
+                    if (currentImageUrl) {
+                        URL.revokeObjectURL(currentImageUrl);
+                    }
+
+                    currentImageUrl = URL.createObjectURL(blob);
+
+                    result.innerHTML = "";
+
+                    const preview = document.createElement("img");
+                    preview.src = currentImageUrl;
+                    preview.alt = "Imagem convertida";
+                    preview.style.cssText =
+                        "display:block;max-width:100%;max-height:250px;margin:12px 0;";
+
+                    const download = document.createElement("a");
+                    download.href = currentImageUrl;
+                    download.download =
+                        `${file.name.replace(/\.[^.]+$/, "")}.${format}`;
+                    download.textContent = "Baixar imagem convertida";
+
+                    result.append(preview, download);
+
+                }, mime, format === "jpg" ? 0.92 : undefined);
+
+            } catch (error) {
+                URL.revokeObjectURL(sourceUrl);
+                console.error(error);
+                result.textContent = "Erro na conversão.";
+            }
+        };
+
+        image.onerror = () => {
+            URL.revokeObjectURL(sourceUrl);
+            result.textContent = "Não foi possível abrir a imagem.";
+        };
+
+        image.src = sourceUrl;
     });
 
-    /* =====================================================
+    /* =========================================
        SISTEMA DE PROJETOS
-       ===================================================== */
+    ========================================= */
 
     function renderProjects() {
         const list = $("#projectList");
+
         if (!list) return;
 
         const projects = readProjects();
@@ -894,15 +892,17 @@ document.addEventListener("DOMContentLoaded", () => {
                 `${project.language} • ${project.filename}`;
 
             const openButton = document.createElement("button");
-            openButton.type = "button";
             openButton.textContent = "Abrir projeto";
+            openButton.type = "button";
 
             openButton.addEventListener("click", () => {
                 setCode(project.code);
 
                 if (languageSelect) {
                     languageSelect.value = project.language;
-                    languageSelect.dispatchEvent(new Event("change"));
+                    languageSelect.dispatchEvent(
+                        new Event("change")
+                    );
                 }
 
                 if (fileNameInput) {
@@ -910,54 +910,58 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
 
                 navigateTo("editor");
-                showStatus(`Projeto "${project.name}" aberto.`);
+                showStatus("Projeto aberto.");
             });
 
             const deleteButton = document.createElement("button");
-            deleteButton.type = "button";
             deleteButton.textContent = "Excluir";
+            deleteButton.type = "button";
 
             deleteButton.addEventListener("click", () => {
-                const confirmed = window.confirm(
-                    `Excluir o projeto "${project.name}"?`
-                );
-
-                if (!confirmed) return;
+                if (!confirm(`Excluir "${project.name}"?`)) {
+                    return;
+                }
 
                 saveProjects(
-                    readProjects().filter((item) => item.id !== project.id)
+                    readProjects().filter(
+                        (item) => item.id !== project.id
+                    )
                 );
 
                 renderProjects();
             });
 
-            card.append(title, info, openButton, deleteButton);
+            card.append(
+                title,
+                info,
+                openButton,
+                deleteButton
+            );
+
             list.appendChild(card);
         });
     }
 
     $("#newProject")?.addEventListener("click", () => {
-        const name = window.prompt("Qual será o nome do projeto?");
+        const name = prompt("Nome do projeto:");
 
-        if (!name || !name.trim()) return;
+        if (!name?.trim()) return;
 
         const projects = readProjects();
 
-        const project = {
+        projects.push({
             id: `${Date.now()}-${secureRandomInt(1000000)}`,
             name: name.trim().slice(0, 60),
-            filename: fileNameInput?.value.trim() || "projeto.txt",
+            filename: getFilename(),
             language: getLanguage(),
             code: getCode(),
             createdAt: new Date().toISOString()
-        };
-
-        projects.push(project);
+        });
 
         try {
             saveProjects(projects);
             renderProjects();
-            showStatus("Projeto salvo na lista.");
+            showStatus("Projeto criado e salvo.");
         } catch (error) {
             console.error(error);
             showStatus("Não foi possível salvar o projeto.", true);
@@ -966,9 +970,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
     renderProjects();
 
-    /* =====================================================
+    /* =========================================
        FINALIZAÇÃO
-       ===================================================== */
+    ========================================= */
 
     window.addEventListener("beforeunload", () => {
         if (currentImageUrl) {
@@ -976,5 +980,6 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    console.log("NEXUS carregada.");
+    console.log("NEXUS inicializada.");
+
 });
