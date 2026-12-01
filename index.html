@@ -4,187 +4,528 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus — Tecnologia sem limites</title>
-    <meta name="description" content="Nexus: ferramentas e soluções para desenvolvedores.">
+    <meta name="theme-color" content="#090b12">
+    <meta name="description" content="Nexus — plataforma de desenvolvimento e tecnologia.">
+
+    <title>Nexus — Development Platform</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/monaco-editor/0.52.2/min/vs/loader.min.js"></script>
 </head>
+
 <body>
 
+<div class="app">
+
+    <!-- SIDEBAR -->
+
     <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon">N</div>
-            <span>NEXUS</span>
+
+        <a href="#inicio" class="brand">
+            <div class="brand-symbol">N</div>
+            <div class="brand-name">NEXUS<span>.</span></div>
+        </a>
+
+        <div class="workspace">
+            <div class="workspace-icon">N</div>
+            <div>
+                <strong>Nexus Workspace</strong>
+                <small>Personal environment</small>
+            </div>
+            <span class="workspace-arrow">⌄</span>
         </div>
 
-        <div class="menu-title">PLATAFORMA</div>
+        <div class="menu-label">WORKSPACE</div>
 
-        <nav>
-            <a href="#inicio" class="active">⌂ Início</a>
-            <a href="#editor">⌘ Editor de código</a>
-            <a href="#criador">▧ Criador de sites</a>
+        <nav class="navigation">
+            <a href="#inicio" class="nav-link active" data-page="inicio">
+                <span>◈</span> Visão geral
+            </a>
+
+            <a href="#editor" class="nav-link" data-page="editor">
+                <span>⌘</span> Editor de código
+            </a>
+
+            <a href="#sites" class="nav-link" data-page="sites">
+                <span>▧</span> Criador de sites
+            </a>
+
+            <a href="#projetos" class="nav-link" data-page="projetos">
+                <span>▤</span> Projetos
+            </a>
         </nav>
 
-        <div class="menu-title">FERRAMENTAS</div>
+        <div class="menu-label">FERRAMENTAS</div>
 
-        <nav>
-            <a href="#qrcode">▦ Gerador de QR Code</a>
-            <a href="#senhas">♧ Gerador de senhas</a>
-            <a href="#imagens">▧ Conversor de imagens</a>
-            <a href="#projetos">▤ Meus projetos</a>
+        <nav class="navigation">
+            <a href="#qrcode" class="nav-link" data-page="qrcode">
+                <span>▦</span> QR Code
+            </a>
+
+            <a href="#senhas" class="nav-link" data-page="senhas">
+                <span>⌑</span> Gerador de senhas
+            </a>
+
+            <a href="#imagens" class="nav-link" data-page="imagens">
+                <span>▧</span> Conversor de imagens
+            </a>
         </nav>
 
         <div class="sidebar-bottom">
-            <span>Nexus Platform</span>
-            <small>Versão 1.0</small>
+            <div class="system-status">
+                <span class="status-dot"></span>
+                Plataforma disponível
+            </div>
+
+            <div class="profile">
+                <div class="profile-avatar">N</div>
+                <div>
+                    <strong>Nexus Admin</strong>
+                    <small>Workspace owner</small>
+                </div>
+                <span class="profile-menu">•••</span>
+            </div>
         </div>
+
     </aside>
+
+
+    <!-- MAIN -->
 
     <main class="main">
 
         <header class="topbar">
-            <div>
-                <span class="breadcrumb">Nexus / Plataforma</span>
+
+            <div class="breadcrumb">
+                <span>Nexus</span>
+                <span>/</span>
+                <strong id="breadcrumb">Visão geral</strong>
             </div>
-            <div class="top-actions">
-                <span class="status">● Sistema online</span>
+
+            <div class="topbar-right">
+                <div class="connection">
+                    <span class="status-dot"></span>
+                    Online
+                </div>
+
+                <button class="icon-button" title="Notificações">♧</button>
+
+                <div class="top-avatar">N</div>
             </div>
+
         </header>
 
-        <section id="inicio" class="page">
 
-            <div class="welcome">
-                <span class="tag">NEXUS PLATFORM</span>
-                <h1>Tudo para criar.<br>
-                    <span>Um só lugar.</span>
-                </h1>
-                <p>
-                    Ferramentas e recursos para desenvolver
-                    seus projetos com mais facilidade.
-                </p>
+        <!-- HOME -->
+
+        <section class="page active" id="inicio">
+
+            <div class="hero">
+
+                <div class="hero-content">
+
+                    <div class="eyebrow">
+                        <span class="eyebrow-line"></span>
+                        NEXUS DEVELOPMENT PLATFORM
+                    </div>
+
+                    <h1>
+                        Transforme ideias<br>
+                        em <span>realidade.</span>
+                    </h1>
+
+                    <p>
+                        Um ambiente completo para desenvolver,
+                        criar e gerenciar seus projetos digitais.
+                    </p>
+
+                    <div class="hero-buttons">
+                        <a href="#editor" class="primary-button">
+                            Abrir editor <span>→</span>
+                        </a>
+
+                        <a href="#projetos" class="secondary-button">
+                            Meus projetos
+                        </a>
+                    </div>
+
+                </div>
+
+                <div class="hero-visual">
+                    <div class="orb orb-one"></div>
+                    <div class="orb orb-two"></div>
+
+                    <div class="visual-card">
+                        <div class="visual-header">
+                            <span class="visual-dot"></span>
+                            <span class="visual-dot"></span>
+                            <span class="visual-dot"></span>
+                            <small>nexus.project</small>
+                        </div>
+
+                        <div class="visual-code">
+                            <p><span>01</span> <b>const</b> platform = {</p>
+                            <p><span>02</span> &nbsp; name: <i>"Nexus"</i>,</p>
+                            <p><span>03</span> &nbsp; future: <i>"Unlimited"</i>,</p>
+                            <p><span>04</span> &nbsp; status: <i>"Building"</i></p>
+                            <p><span>05</span> };</p>
+                        </div>
+
+                        <div class="visual-footer">
+                            <span>● SYSTEM READY</span>
+                            <span>V1.0</span>
+                        </div>
+                    </div>
+                </div>
+
             </div>
 
-            <h2>Suas ferramentas</h2>
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-overline">YOUR ENVIRONMENT</span>
+                    <h2>Central de ferramentas</h2>
+                    <p>Todos os seus recursos em um só lugar.</p>
+                </div>
+            </div>
+
 
             <div class="tools-grid">
 
-                <a href="#editor" class="tool-card">
-                    <div class="tool-icon">⌘</div>
+                <a href="#editor" class="tool-card featured">
+                    <div class="tool-card-top">
+                        <div class="tool-icon purple">⌘</div>
+                        <span class="tool-arrow">↗</span>
+                    </div>
                     <h3>Editor de código</h3>
-                    <p>Escreva e teste seus códigos.</p>
-                    <span>Acessar ferramenta →</span>
+                    <p>Desenvolva projetos em diversas linguagens.</p>
+                    <div class="tool-tags">
+                        <span>HTML</span>
+                        <span>CSS</span>
+                        <span>JS</span>
+                    </div>
                 </a>
 
-                <a href="#criador" class="tool-card">
-                    <div class="tool-icon">▧</div>
+                <a href="#sites" class="tool-card">
+                    <div class="tool-card-top">
+                        <div class="tool-icon blue">▧</div>
+                        <span class="tool-arrow">↗</span>
+                    </div>
                     <h3>Criador de sites</h3>
-                    <p>Crie páginas para seus projetos.</p>
-                    <span>Acessar ferramenta →</span>
+                    <p>Construa páginas e visualize seus projetos.</p>
                 </a>
 
                 <a href="#qrcode" class="tool-card">
-                    <div class="tool-icon">▦</div>
-                    <h3>QR Code</h3>
-                    <p>Gere códigos QR personalizados.</p>
-                    <span>Acessar ferramenta →</span>
+                    <div class="tool-card-top">
+                        <div class="tool-icon cyan">▦</div>
+                        <span class="tool-arrow">↗</span>
+                    </div>
+                    <h3>Gerador de QR Code</h3>
+                    <p>Transforme links e textos em QR Codes.</p>
                 </a>
 
                 <a href="#senhas" class="tool-card">
-                    <div class="tool-icon">♧</div>
+                    <div class="tool-card-top">
+                        <div class="tool-icon green">⌑</div>
+                        <span class="tool-arrow">↗</span>
+                    </div>
                     <h3>Gerador de senhas</h3>
-                    <p>Gere senhas aleatórias.</p>
-                    <span>Acessar ferramenta →</span>
+                    <p>Crie senhas aleatórias e seguras.</p>
                 </a>
 
                 <a href="#imagens" class="tool-card">
-                    <div class="tool-icon">▧</div>
+                    <div class="tool-card-top">
+                        <div class="tool-icon orange">▧</div>
+                        <span class="tool-arrow">↗</span>
+                    </div>
                     <h3>Conversor de imagens</h3>
-                    <p>Converta formatos de imagem.</p>
-                    <span>Acessar ferramenta →</span>
+                    <p>Converta formatos diretamente no navegador.</p>
                 </a>
 
                 <a href="#projetos" class="tool-card">
-                    <div class="tool-icon">▤</div>
-                    <h3>Projetos</h3>
-                    <p>Organize seus trabalhos.</p>
-                    <span>Acessar ferramenta →</span>
+                    <div class="tool-card-top">
+                        <div class="tool-icon pink">▤</div>
+                        <span class="tool-arrow">↗</span>
+                    </div>
+                    <h3>Gerenciador de projetos</h3>
+                    <p>Organize seus arquivos e trabalhos.</p>
                 </a>
 
             </div>
 
+            <div class="bottom-info">
+                <div>
+                    <strong>Seu próximo projeto começa aqui.</strong>
+                    <p>Desenvolva suas ideias com as ferramentas Nexus.</p>
+                </div>
+                <a href="#editor">Começar agora →</a>
+            </div>
+
         </section>
 
-        <section id="editor" class="page">
-            <h1>Editor de código</h1>
-            <p>Ambiente de desenvolvimento Nexus.</p>
 
-            <div class="editor-container">
+        <!-- CODE EDITOR -->
+
+        <section class="page" id="editor">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-overline">DEVELOPMENT ENVIRONMENT</span>
+                    <h1>Editor de código</h1>
+                    <p>Um ambiente de desenvolvimento para seus projetos.</p>
+                </div>
+            </div>
+
+            <div class="editor-panel">
+
                 <div class="editor-toolbar">
-                    <select id="language">
-                        <option value="html">HTML</option>
-                        <option value="css">CSS</option>
-                        <option value="javascript">JavaScript</option>
-                        <option value="python">Python</option>
-                        <option value="csharp">C#</option>
-                        <option value="cpp">C++</option>
-                        <option value="php">PHP</option>
-                    </select>
 
-                    <button id="runCode">Executar</button>
+                    <div class="file-tab">
+                        <span class="file-dot"></span>
+                        <span id="fileName">index.html</span>
+                    </div>
+
+                    <div class="editor-actions">
+
+                        <select id="language">
+                            <option value="html">HTML</option>
+                            <option value="css">CSS</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="python">Python</option>
+                            <option value="php">PHP</option>
+                            <option value="c">C</option>
+                            <option value="cpp">C++</option>
+                            <option value="csharp">C#</option>
+                            <option value="java">Java</option>
+                            <option value="typescript">TypeScript</option>
+                            <option value="sql">SQL</option>
+                            <option value="ruby">Ruby</option>
+                            <option value="go">Go</option>
+                            <option value="rust">Rust</option>
+                            <option value="lua">Lua</option>
+                        </select>
+
+                        <button id="saveCode" class="secondary-button small">
+                            Salvar
+                        </button>
+
+                        <button id="downloadCode" class="secondary-button small">
+                            Baixar
+                        </button>
+
+                        <button id="runCode" class="primary-button small">
+                            ▶ Executar
+                        </button>
+
+                    </div>
+
                 </div>
 
-                <textarea id="code" spellcheck="false"
-                    placeholder="Digite seu código aqui..."></textarea>
+                <div class="editor-workspace">
 
-                <div class="preview-title">PRÉ-VISUALIZAÇÃO</div>
-                <iframe id="preview" title="Pré-visualização"></iframe>
+                    <div id="monacoEditor">
+                        <div class="editor-placeholder">
+                            <span>⌘</span>
+                            <p>Carregando ambiente de desenvolvimento...</p>
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="editor-footer">
+                    <span id="editorStatus">Pronto para desenvolver</span>
+                    <span>UTF-8 &nbsp; | &nbsp; Nexus Editor</span>
+                </div>
+
             </div>
+
+            <div class="preview-panel">
+                <div class="preview-header">
+                    <strong>Pré-visualização</strong>
+                    <button id="refreshPreview" class="secondary-button small">
+                        Atualizar
+                    </button>
+                </div>
+                <iframe id="preview" title="Pré-visualização do projeto"
+                    sandbox="allow-scripts"></iframe>
+            </div>
+
         </section>
 
-        <section id="criador" class="page">
-            <h1>Criador de sites</h1>
-            <p>Crie páginas utilizando o editor Nexus.</p>
+
+        <!-- WEBSITE BUILDER -->
+
+        <section class="page" id="sites">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-overline">WEBSITE DEVELOPMENT</span>
+                    <h1>Criador de sites</h1>
+                    <p>Crie e visualize páginas para seus projetos.</p>
+                </div>
+            </div>
+
+            <div class="builder-panel">
+                <div class="builder-icon">▧</div>
+                <h2>Seu próximo site começa aqui.</h2>
+                <p>Use o editor Nexus para desenvolver sua página e acompanhar o resultado.</p>
+                <a href="#editor" class="primary-button">Abrir editor →</a>
+            </div>
+
         </section>
 
-        <section id="qrcode" class="page">
-            <h1>Gerador de QR Code</h1>
-            <p>Crie códigos QR para seus links e textos.</p>
-            <input id="qrText" placeholder="Digite um link ou texto">
-            <button id="generateQR">Gerar QR Code</button>
-            <div id="qrResult"></div>
+
+        <!-- QR CODE -->
+
+        <section class="page" id="qrcode">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-overline">QUICK TOOLS</span>
+                    <h1>Gerador de QR Code</h1>
+                    <p>Gere códigos QR para links e textos.</p>
+                </div>
+            </div>
+
+            <div class="utility-panel">
+
+                <label for="qrText">Conteúdo do QR Code</label>
+                <input id="qrText" type="text"
+                    placeholder="https://exemplo.com">
+
+                <button id="generateQR" class="primary-button">
+                    Gerar QR Code
+                </button>
+
+                <div id="qrResult" class="result-area"></div>
+
+            </div>
+
         </section>
 
-        <section id="senhas" class="page">
-            <h1>Gerador de senhas</h1>
-            <p>Crie senhas aleatórias.</p>
-            <input id="passwordResult" readonly>
-            <button id="generatePassword">Gerar senha</button>
+
+        <!-- PASSWORD GENERATOR -->
+
+        <section class="page" id="senhas">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-overline">SECURITY TOOLS</span>
+                    <h1>Gerador de senhas</h1>
+                    <p>Gere senhas aleatórias no próprio navegador.</p>
+                </div>
+            </div>
+
+            <div class="utility-panel">
+
+                <label for="passwordLength">Comprimento da senha</label>
+
+                <input id="passwordLength" type="number"
+                    min="8" max="64" value="16">
+
+                <div class="password-options">
+                    <label><input type="checkbox" id="includeUpper" checked> Letras maiúsculas</label>
+                    <label><input type="checkbox" id="includeNumbers" checked> Números</label>
+                    <label><input type="checkbox" id="includeSymbols" checked> Símbolos</label>
+                </div>
+
+                <button id="generatePassword" class="primary-button">
+                    Gerar senha
+                </button>
+
+                <div class="password-output">
+                    <input id="passwordResult" readonly
+                        placeholder="Sua senha aparecerá aqui">
+                    <button id="copyPassword" class="secondary-button">Copiar</button>
+                </div>
+
+            </div>
+
         </section>
 
-        <section id="imagens" class="page">
-            <h1>Conversor de imagens</h1>
-            <p>Converta imagens no navegador.</p>
-            <input type="file" id="imageInput" accept="image/*">
-            <select id="imageFormat">
-                <option value="image/png">PNG</option>
-                <option value="image/jpeg">JPG</option>
-                <option value="image/webp">WEBP</option>
-            </select>
-            <button id="convertImage">Converter</button>
+
+        <!-- IMAGE CONVERTER -->
+
+        <section class="page" id="imagens">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-overline">MEDIA TOOLS</span>
+                    <h1>Conversor de imagens</h1>
+                    <p>Converta imagens usando o navegador.</p>
+                </div>
+            </div>
+
+            <div class="utility-panel">
+
+                <label for="imageInput">Selecionar imagem</label>
+
+                <input type="file" id="imageInput" accept="image/*">
+
+                <label for="imageFormat">Formato de saída</label>
+
+                <select id="imageFormat">
+                    <option value="image/png">PNG</option>
+                    <option value="image/jpeg">JPG</option>
+                    <option value="image/webp">WEBP</option>
+                </select>
+
+                <button id="convertImage" class="primary-button">
+                    Converter imagem
+                </button>
+
+                <div id="imageResult" class="result-area"></div>
+
+            </div>
+
         </section>
 
-        <section id="projetos" class="page">
-            <h1>Meus projetos</h1>
-            <p>Área de organização dos seus projetos.</p>
-            <div id="projectList"></div>
+
+        <!-- PROJECTS -->
+
+        <section class="page" id="projetos">
+
+            <div class="page-heading">
+                <div>
+                    <span class="section-overline">WORKSPACE MANAGEMENT</span>
+                    <h1>Meus projetos</h1>
+                    <p>Seus projetos e arquivos de desenvolvimento.</p>
+                </div>
+
+                <button id="newProject" class="primary-button">
+                    + Novo projeto
+                </button>
+            </div>
+
+            <div id="projectList" class="projects-grid">
+
+                <div class="empty-state">
+                    <div>▤</div>
+                    <h3>Nenhum projeto criado</h3>
+                    <p>Seus projetos aparecerão aqui.</p>
+                </div>
+
+            </div>
+
         </section>
 
-        <footer>
-            © 2026 Nexus Technology. Todos os direitos reservados.
+
+        <footer class="footer">
+            <div class="footer-brand">NEXUS<span>.</span></div>
+            <p>Technology. Development. Innovation.</p>
+            <span>© 2026 Nexus Platform</span>
         </footer>
 
     </main>
 
-    <script src="script.js"></script>
+</div>
+
+<script src="script.js"></script>
+
 </body>
 </html>
