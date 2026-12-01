@@ -1,20 +1,19 @@
 
 "use strict";
 
-/* =========================================
-   CONFIGURAÇÕES GERAIS
-========================================= */
+/* =====================================
+   NEXUS - SCRIPT PRINCIPAL
+===================================== */
+
+const $ = (selector) => document.querySelector(selector);
 
 const STORAGE_KEY = "nexus_projeto_v4";
 const PROJECTS_KEY = "nexus_projetos_v4";
 
-const $ = (selector) => document.querySelector(selector);
-
 let editor = null;
-let editorReady = false;
 let currentProject = null;
 
-const languageMap = {
+const languages = {
     html: "html",
     css: "css",
     javascript: "javascript",
@@ -42,98 +41,128 @@ const starterCode = {
     <title>Meu projeto</title>
 </head>
 <body>
-
     <h1>Olá, mundo!</h1>
     <p>Meu primeiro projeto no Nexus.</p>
-
 </body>
 </html>`,
-    css: `/* Meu CSS */
-
-body {
+    css: `body {
     font-family: Arial, sans-serif;
     background: #f5f5f5;
     color: #222;
 }`,
-    javascript: `// Meu JavaScript
-
-function iniciar() {
+    javascript: `function iniciar() {
     console.log("Olá, Nexus!");
 }
 
 iniciar();`,
-    python: `# Meu Python
-
-def iniciar():
+    python: `def iniciar():
     print("Olá, Nexus!")
 
 iniciar()`
 };
 
-/* =========================================
-   NAVEGAÇÃO
-========================================= */
+/* =====================================
+   NAVEGAÇÃO ENTRE PÁGINAS
+===================================== */
 
-function initializeNavigation() {
-    const links = document.querySelectorAll(".nav-link");
-    const pages = document.querySelectorAll(".page");
+function openPage(pageId) {
+    if (!pageId) return;
 
-    links.forEach((link) => {
-        link.addEventListener("click", () => {
-            const pageName = link.dataset.page;
+    const target = document.getElementById(pageId);
 
-            links.forEach((item) => {
-                item.classList.remove("active");
-            });
+    if (!target) {
+        console.warn("Página não encontrada:", pageId);
+        return;
+    }
 
-            pages.forEach((page) => {
-                page.classList.remove("active");
-            });
-
-            link.classList.add("active");
-
-            const selectedPage = document.getElementById(pageName);
-
-            if (selectedPage) {
-                selectedPage.classList.add("active");
-            }
-
-            if (pageName === "editor" && editor) {
-                setTimeout(() => editor.layout(), 100);
-            }
-        });
+    document.querySelectorAll(".page").forEach(page => {
+        page.classList.remove("active");
+        page.style.display = "none";
     });
+
+    target.classList.add("active");
+    target.style.display = "block";
+
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.classList.toggle(
+            "active",
+            link.dataset.page === pageId
+        );
+    });
+
+    if (editor) {
+        setTimeout(() => {
+            editor.layout();
+        }, 100);
+    }
+
+    history.replaceState(null, "", "#" + pageId);
 }
 
-/* =========================================
+function initializeNavigation() {
+    document.querySelectorAll(".nav-link").forEach(link => {
+        link.addEventListener("click", event => {
+            event.preventDefault();
+            openPage(link.dataset.page);
+        });
+    });
+
+    const initialPage = location.hash.replace("#", "");
+
+    if (initialPage && document.getElementById(initialPage)) {
+        openPage(initialPage);
+    } else {
+        const firstLink = $(".nav-link[data-page]");
+
+        if (firstLink) {
+            openPage(firstLink.dataset.page);
+        } else {
+            const firstPage = $(".page");
+
+            if (firstPage) {
+                openPage(firstPage.id);
+            }
+        }
+    }
+}
+
+/* =====================================
+   STATUS DO EDITOR
+===================================== */
+
+function setStatus(message) {
+    const status = $("#editorStatus");
+
+    if (status) {
+        status.textContent = message;
+    }
+}
+
+/* =====================================
    EDITOR MONACO
-========================================= */
+===================================== */
 
 function initializeMonaco() {
     const container = $("#monacoEditor");
 
     if (!container) {
-        console.error("Container #monacoEditor não encontrado.");
+        console.warn("O elemento #monacoEditor não existe.");
         return;
     }
 
-    container.style.width = "100%";
-    container.style.height = "680px";
-    container.style.minHeight = "500px";
-
-    const savedCode = localStorage.getItem(STORAGE_KEY);
-
-    const languageSelect = $("#language");
-    const initialLanguage = languageSelect?.value || "html";
+    const language = $("#language")?.value || "html";
+    const saved = localStorage.getItem(STORAGE_KEY);
 
     const initialCode =
-        savedCode ||
-        starterCode[initialLanguage] ||
-        starterCode.html;
+        saved || starterCode[language] || starterCode.html;
 
-    if (typeof window.require === "undefined") {
-        showEditorFallback(container, initialCode);
-        updateEditorStatus("Editor avançado indisponível");
+    container.style.width = "100%";
+    container.style.minHeight = "500px";
+    container.style.height = "680px";
+
+    if (typeof window.require !== "function") {
+        createFallbackEditor(container, initialCode);
+        setStatus("Editor básico disponível");
         return;
     }
 
@@ -143,136 +172,133 @@ function initializeMonaco() {
         }
     });
 
-    window.require(["vs/editor/editor.main"], () => {
-        try {
-            editor = monaco.editor.create(container, {
-                value: initialCode,
-                language: languageMap[initialLanguage] || "html",
-                theme: "vs-dark",
-                automaticLayout: true,
-                fontSize: 14,
-                minimap: {
-                    enabled: false
-                },
-                wordWrap: "on",
-                scrollBeyondLastLine: false,
-                tabSize: 4,
-                insertSpaces: true,
-                lineNumbers: "on",
-                roundedSelection: false,
-                padding: {
-                    top: 15,
-                    bottom: 15
-                },
-                suggestOnTriggerCharacters: true,
-                quickSuggestions: true,
-                autoClosingBrackets: "always",
-                autoClosingQuotes: "always",
-                formatOnPaste: true,
-                formatOnType: true
-            });
+    window.require(
+        ["vs/editor/editor.main"],
+        function () {
+            try {
+                if (!window.monaco) {
+                    throw new Error("Monaco não carregou.");
+                }
 
-            editorReady = true;
+                editor = monaco.editor.create(container, {
+                    value: initialCode,
+                    language: languages[language] || "html",
+                    theme: "vs-dark",
+                    automaticLayout: true,
+                    fontSize: 14,
+                    minimap: { enabled: false },
+                    wordWrap: "on",
+                    scrollBeyondLastLine: false,
+                    tabSize: 4,
+                    insertSpaces: true,
+                    lineNumbers: "on",
+                    autoClosingBrackets: "always",
+                    autoClosingQuotes: "always",
+                    padding: {
+                        top: 15,
+                        bottom: 15
+                    }
+                });
 
-            initializeAutoClosingTags();
-            initializeEditorEvents();
+                initializeAutoClosingTags();
 
-            updateEditorStatus("Editor pronto");
+                editor.onDidChangeModelContent(() => {
+                    setStatus("Alterações não salvas");
+                });
 
-            if (languageSelect) {
-                languageSelect.addEventListener("change", changeEditorLanguage);
+                setStatus("Editor pronto");
+
+            } catch (error) {
+                console.error("Erro no Monaco:", error);
+                createFallbackEditor(container, initialCode);
+                setStatus("Editor básico disponível");
             }
-
-            console.log("Nexus Editor iniciado.");
-
-        } catch (error) {
-            console.error("Erro ao iniciar Monaco:", error);
-            showEditorFallback(container, initialCode);
-            updateEditorStatus("Editor básico ativado");
         }
-    });
+    );
 }
 
-function showEditorFallback(container, initialCode) {
+function createFallbackEditor(container, code) {
     container.innerHTML = "";
 
     const textarea = document.createElement("textarea");
 
     textarea.id = "nexusFallbackEditor";
-    textarea.value = initialCode;
+    textarea.value = code;
     textarea.spellcheck = false;
 
-    textarea.style.width = "100%";
-    textarea.style.height = "680px";
-    textarea.style.minHeight = "500px";
-    textarea.style.resize = "vertical";
-    textarea.style.background = "#10131b";
-    textarea.style.color = "#e5e7eb";
-    textarea.style.border = "1px solid #303746";
-    textarea.style.padding = "18px";
-    textarea.style.fontFamily = "monospace";
-    textarea.style.fontSize = "14px";
+    Object.assign(textarea.style, {
+        width: "100%",
+        height: "680px",
+        minHeight: "500px",
+        resize: "vertical",
+        boxSizing: "border-box",
+        background: "#10131b",
+        color: "#e5e7eb",
+        border: "1px solid #303746",
+        padding: "18px",
+        fontFamily: "monospace",
+        fontSize: "14px"
+    });
 
     container.appendChild(textarea);
-
-    editorReady = true;
 }
 
-function getEditorValue() {
+/* =====================================
+   VALOR DO EDITOR
+===================================== */
+
+function getCode() {
     if (editor) {
         return editor.getValue();
     }
 
-    const fallback = $("#nexusFallbackEditor");
-
-    return fallback ? fallback.value : "";
+    return $("#nexusFallbackEditor")?.value || "";
 }
 
-function setEditorValue(value) {
+function setCode(code) {
     if (editor) {
-        editor.setValue(value);
+        editor.setValue(code);
         return;
     }
 
-    const fallback = $("#nexusFallbackEditor");
+    const textarea = $("#nexusFallbackEditor");
 
-    if (fallback) {
-        fallback.value = value;
+    if (textarea) {
+        textarea.value = code;
     }
 }
 
-function changeEditorLanguage() {
-    if (!editor || !editorReady) return;
+/* =====================================
+   MUDAR LINGUAGEM
+===================================== */
 
+function changeLanguage() {
     const language = $("#language")?.value || "html";
-    const model = editor.getModel();
 
-    if (!model) return;
+    if (editor && window.monaco) {
+        const model = editor.getModel();
 
-    monaco.editor.setModelLanguage(
-        model,
-        languageMap[language] || language
-    );
-
-    updateEditorStatus("Linguagem: " + language);
-}
-
-function updateEditorStatus(message) {
-    const status = $("#editorStatus");
-
-    if (status) {
-        status.textContent = message;
+        if (model) {
+            monaco.editor.setModelLanguage(
+                model,
+                languages[language] || "plaintext"
+            );
+        }
     }
+
+    setStatus("Linguagem: " + language);
 }
 
-/* =========================================
-   FECHAMENTO AUTOMÁTICO DE TAGS HTML
-========================================= */
+$("#language")?.addEventListener("change", changeLanguage);
+
+/* =====================================
+   FECHAMENTO AUTOMÁTICO HTML
+===================================== */
 
 function initializeAutoClosingTags() {
     if (!editor) return;
 
-    editor.onDidType((character) => {
+    editor.onDidType(character => {
         if (character !== ">") return;
 
         const language = $("#language")?.value || "html";
@@ -286,49 +312,32 @@ function initializeAutoClosingTags() {
 
         const line = model.getLineContent(position.lineNumber);
 
-        const beforeCursor = line.substring(0, position.column - 1);
+        const before = line.slice(0, position.column - 1);
+        const after = line.slice(position.column - 1);
 
-        const match = beforeCursor.match(
+        const match = before.match(
             /<([a-zA-Z][a-zA-Z0-9-]*)\s*[^<>]*$/
         );
 
         if (!match) return;
 
-        const tagName = match[1];
+        const tag = match[1];
 
         const voidTags = [
-            "area",
-            "base",
-            "br",
-            "col",
-            "embed",
-            "hr",
-            "img",
-            "input",
-            "link",
-            "meta",
-            "param",
-            "source",
-            "track",
-            "wbr"
+            "area", "base", "br", "col", "embed",
+            "hr", "img", "input", "link", "meta",
+            "param", "source", "track", "wbr"
         ];
 
-        if (voidTags.includes(tagName.toLowerCase())) return;
+        if (voidTags.includes(tag.toLowerCase())) return;
+        if (/^\s*\/>/.test(after)) return;
 
-        const afterCursor = line.substring(position.column - 1);
+        const closing = new RegExp(
+            "^\\s*</" + tag + "\\s*>",
+            "i"
+        );
 
-        if (/^\s*\/>/.test(afterCursor)) return;
-
-        if (
-            new RegExp(
-                "^\\s*</" + tagName + "\\s*>",
-                "i"
-            ).test(afterCursor)
-        ) {
-            return;
-        }
-
-        const closingTag = `</${tagName}>`;
+        if (closing.test(after)) return;
 
         editor.executeEdits("nexus-auto-close", [{
             range: new monaco.Range(
@@ -337,78 +346,69 @@ function initializeAutoClosingTags() {
                 position.lineNumber,
                 position.column
             ),
-            text: closingTag,
-            forceMoveMarkers: true
+            text: `</${tag}>`
         }]);
 
         editor.setPosition(position);
-        editor.focus();
     });
 }
 
-function initializeEditorEvents() {
-    if (!editor) return;
-
-    editor.onDidChangeModelContent(() => {
-        updateEditorStatus("Alterações não salvas");
-    });
-}
-
-/* =========================================
+/* =====================================
    SALVAR CÓDIGO
-========================================= */
+===================================== */
 
 function saveCode() {
-    const code = getEditorValue();
+    localStorage.setItem(STORAGE_KEY, getCode());
 
-    if (!code) {
-        updateEditorStatus("Não há código para salvar");
-        return;
+    if (currentProject) {
+        const projects = getProjects();
+        const project = projects.find(p => p.id === currentProject);
+
+        if (project) {
+            project.code = getCode();
+            project.language = $("#language")?.value || "html";
+            saveProjects(projects);
+        }
     }
 
-    localStorage.setItem(STORAGE_KEY, code);
-
-    updateEditorStatus("Salvo neste navegador");
+    setStatus("Salvo neste navegador");
 }
 
 $("#saveCode")?.addEventListener("click", saveCode);
 
-/* =========================================
+/* =====================================
    BAIXAR ARQUIVO
-========================================= */
+===================================== */
 
-function downloadFile(filename, content, type = "text/plain") {
+function downloadFile(name, content, type = "text/plain") {
     const blob = new Blob([content], {
         type: type + ";charset=utf-8"
     });
 
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
+    const anchor = document.createElement("a");
 
-    link.href = url;
-    link.download = filename || "projeto.txt";
+    anchor.href = url;
+    anchor.download = name || "projeto.txt";
 
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
 
-    URL.revokeObjectURL(url);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 $("#downloadCode")?.addEventListener("click", () => {
-    const code = getEditorValue();
+    const filename = $("#fileName")?.value.trim() || "projeto.html";
 
-    const filename =
-        $("#fileName")?.value.trim() || "projeto.html";
+    downloadFile(filename, getCode());
 
-    downloadFile(filename, code);
-
-    updateEditorStatus("Download iniciado");
+    setStatus("Download iniciado");
 });
 
-/* =========================================
-   PRÉ-VISUALIZAÇÃO HTML
-========================================= */
+/* =====================================
+   PRÉ-VISUALIZAÇÃO
+===================================== */
 
 function runPreview() {
     const preview = $("#preview");
@@ -416,52 +416,34 @@ function runPreview() {
     if (!preview) return;
 
     const language = $("#language")?.value || "html";
-    const code = getEditorValue();
 
     if (language !== "html") {
         preview.srcdoc = `
-            <!DOCTYPE html>
-            <html lang="pt-BR">
+            <html>
             <body style="font-family:Arial;padding:20px">
-                <h3>Pré-visualização disponível para HTML</h3>
-                <p>Para executar esta linguagem, é necessário um ambiente compatível.</p>
+                <h3>Pré-visualização HTML</h3>
+                <p>Esta pré-visualização executa arquivos HTML.</p>
             </body>
             </html>
         `;
-
-        updateEditorStatus(
-            "Pré-visualização disponível somente para HTML"
-        );
-
         return;
     }
 
-    preview.srcdoc = code;
-
-    updateEditorStatus("Pré-visualização atualizada");
+    preview.srcdoc = getCode();
+    setStatus("Pré-visualização atualizada");
 }
 
 $("#runCode")?.addEventListener("click", runPreview);
 $("#refreshPreview")?.addEventListener("click", runPreview);
 
-/* =========================================
+/* =====================================
    GERADOR DE QR CODE
-========================================= */
+===================================== */
 
-function loadQRCodeLibrary() {
+function loadQRCode() {
     return new Promise((resolve, reject) => {
         if (window.QRCode) {
             resolve();
-            return;
-        }
-
-        const existing = document.querySelector(
-            'script[data-nexus-qrcode]'
-        );
-
-        if (existing) {
-            existing.addEventListener("load", resolve, { once: true });
-            existing.addEventListener("error", reject, { once: true });
             return;
         }
 
@@ -470,8 +452,6 @@ function loadQRCodeLibrary() {
         script.src =
             "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
 
-        script.dataset.nexusQrcode = "true";
-
         script.onload = resolve;
         script.onerror = reject;
 
@@ -479,7 +459,7 @@ function loadQRCodeLibrary() {
     });
 }
 
-async function generateQRCode() {
+async function generateQR() {
     const input = $("#qrText");
     const result = $("#qrResult");
 
@@ -488,327 +468,240 @@ async function generateQRCode() {
     const value = input.value.trim();
 
     if (!value) {
-        result.textContent = "Digite um texto ou endereço primeiro.";
+        result.textContent = "Digite um texto ou endereço.";
         return;
     }
 
     result.innerHTML = "";
 
     try {
-        await loadQRCodeLibrary();
+        await loadQRCode();
 
         new QRCode(result, {
             text: value,
             width: 220,
             height: 220,
-            colorDark: "#111827",
-            colorLight: "#ffffff",
             correctLevel: QRCode.CorrectLevel.H
         });
 
     } catch (error) {
         console.error(error);
-        result.textContent =
-            "Não foi possível carregar o gerador de QR Code.";
+        result.textContent = "Não foi possível carregar o QR Code.";
     }
 }
 
-$("#generateQR")?.addEventListener("click", generateQRCode);
+$("#generateQR")?.addEventListener("click", generateQR);
 
-/* =========================================
+/* =====================================
    GERADOR DE SENHAS
-========================================= */
+===================================== */
 
-function secureRandomIndex(max) {
-    if (!Number.isSafeInteger(max) || max <= 0) {
-        throw new Error("Valor inválido.");
-    }
+function randomIndex(max) {
+    const values = new Uint32Array(1);
 
-    const range = 256;
-    const limit = range - (range % max);
-    const random = new Uint8Array(1);
+    crypto.getRandomValues(values);
 
-    let value;
-
-    do {
-        crypto.getRandomValues(random);
-        value = random[0];
-    } while (value >= limit);
-
-    return value % max;
+    return values[0] % max;
 }
 
-function shuffleArray(array) {
-    for (let i = array.length - 1; i > 0; i--) {
-        const j = secureRandomIndex(i + 1);
-
-        [array[i], array[j]] = [array[j], array[i]];
-    }
-
-    return array;
-}
-
-function generateSecurePassword() {
+function generatePassword() {
     const output = $("#passwordResult");
 
     if (!output) return;
 
     if (!window.crypto?.getRandomValues) {
-        output.textContent =
-            "Seu navegador não oferece geração segura de senhas.";
+        output.textContent = "Geração segura indisponível.";
         return;
     }
 
-    const lengthInput = $("#passwordLength");
-    const length = Number(lengthInput?.value || 16);
+    const length = Number($("#passwordLength")?.value || 16);
 
     if (!Number.isInteger(length) || length < 4 || length > 128) {
-        output.textContent =
-            "Escolha um tamanho entre 4 e 128 caracteres.";
+        output.textContent = "Escolha um tamanho entre 4 e 128.";
         return;
     }
 
-    const uppercase = $("#includeUpper")?.checked ?? true;
-    const numbers = $("#includeNumbers")?.checked ?? true;
-    const symbols = $("#includeSymbols")?.checked ?? true;
+    const groups = ["abcdefghijklmnopqrstuvwxyz"];
 
-    const lowercaseChars =
-        "abcdefghijklmnopqrstuvwxyz";
+    if ($("#includeUpper")?.checked) {
+        groups.push("ABCDEFGHIJKLMNOPQRSTUVWXYZ");
+    }
 
-    const uppercaseChars =
-        "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    if ($("#includeNumbers")?.checked) {
+        groups.push("0123456789");
+    }
 
-    const numberChars =
-        "0123456789";
-
-    const symbolChars =
-        "!@#$%&*()-_=+[]{};:,.?";
-
-    let groups = [lowercaseChars];
-
-    if (uppercase) groups.push(uppercaseChars);
-    if (numbers) groups.push(numberChars);
-    if (symbols) groups.push(symbolChars);
-
-    const allCharacters = groups.join("");
+    if ($("#includeSymbols")?.checked) {
+        groups.push("!@#$%&*()-_=+[]{};:,.?");
+    }
 
     if (length < groups.length) {
-        output.textContent =
-            "Aumente o tamanho da senha para incluir todos os tipos escolhidos.";
+        output.textContent = "Aumente o tamanho da senha.";
         return;
     }
 
-    const password = [];
+    const all = groups.join("");
+    const chars = [];
 
-    // Garante pelo menos um caractere de cada grupo.
-    groups.forEach((group) => {
-        password.push(
-            group[secureRandomIndex(group.length)]
-        );
+    groups.forEach(group => {
+        chars.push(group[randomIndex(group.length)]);
     });
 
-    while (password.length < length) {
-        password.push(
-            allCharacters[
-                secureRandomIndex(allCharacters.length)
-            ]
-        );
+    while (chars.length < length) {
+        chars.push(all[randomIndex(all.length)]);
     }
 
-    const result = shuffleArray(password).join("");
+    for (let i = chars.length - 1; i > 0; i--) {
+        const j = randomIndex(i + 1);
+        [chars[i], chars[j]] = [chars[j], chars[i]];
+    }
+
+    const password = chars.join("");
 
     if ("value" in output) {
-        output.value = result;
+        output.value = password;
     } else {
-        output.textContent = result;
+        output.textContent = password;
     }
 }
 
-function copyGeneratedPassword() {
+$("#generatePassword")?.addEventListener("click", generatePassword);
+
+$("#copyPassword")?.addEventListener("click", async () => {
     const output = $("#passwordResult");
 
     if (!output) return;
 
     const password =
-        "value" in output
-            ? output.value
-            : output.textContent;
+        "value" in output ? output.value : output.textContent;
 
-    if (!password || password.includes("Escolha") ||
-        password.includes("Aumente") ||
-        password.includes("não oferece")) {
-        return;
+    if (!password) return;
+
+    try {
+        await navigator.clipboard.writeText(password);
+
+        const button = $("#copyPassword");
+
+        if (button) {
+            const old = button.textContent;
+            button.textContent = "Copiado!";
+
+            setTimeout(() => {
+                button.textContent = old;
+            }, 1500);
+        }
+    } catch {
+        setStatus("Não foi possível copiar a senha.");
     }
+});
 
-    if (navigator.clipboard?.writeText) {
-        navigator.clipboard.writeText(password)
-            .then(() => {
-                updatePasswordCopyStatus("Senha copiada!");
-            })
-            .catch(() => {
-                updatePasswordCopyStatus(
-                    "Não foi possível copiar automaticamente."
-                );
-            });
-    } else {
-        updatePasswordCopyStatus(
-            "A cópia automática não está disponível neste navegador."
-        );
-    }
-}
-
-function updatePasswordCopyStatus(message) {
-    const button = $("#copyPassword");
-
-    if (button) {
-        const oldText = button.textContent;
-        button.textContent = message;
-
-        setTimeout(() => {
-            button.textContent = oldText;
-        }, 1800);
-    }
-}
-
-$("#generatePassword")?.addEventListener(
-    "click",
-    generateSecurePassword
-);
-
-$("#copyPassword")?.addEventListener(
-    "click",
-    copyGeneratedPassword
-);
-
-/* =========================================
+/* =====================================
    CONVERSOR DE IMAGENS
-========================================= */
+===================================== */
 
 function convertImage() {
-    const input = $("#imageInput");
-    const formatSelect = $("#imageFormat");
+    const file = $("#imageInput")?.files?.[0];
+    const format = $("#imageFormat")?.value;
     const result = $("#imageResult");
 
-    if (!input || !formatSelect || !result) return;
-
-    const file = input.files?.[0];
+    if (!result) return;
 
     if (!file) {
-        result.textContent = "Selecione uma imagem primeiro.";
+        result.textContent = "Selecione uma imagem.";
         return;
     }
 
     if (!file.type.startsWith("image/")) {
-        result.textContent = "O arquivo selecionado não é uma imagem.";
+        result.textContent = "Arquivo inválido.";
         return;
     }
 
-    const allowedTypes = [
-        "image/png",
-        "image/jpeg",
-        "image/webp"
-    ];
+    const formats = {
+        "image/png": "png",
+        "image/jpeg": "jpg",
+        "image/webp": "webp"
+    };
 
-    const format = formatSelect.value;
-
-    if (!allowedTypes.includes(format)) {
-        result.textContent = "Formato de saída não suportado.";
+    if (!formats[format]) {
+        result.textContent = "Formato inválido.";
         return;
     }
 
-    const imageURL = URL.createObjectURL(file);
+    const url = URL.createObjectURL(file);
     const image = new Image();
 
     image.onload = () => {
-        try {
-            const canvas = document.createElement("canvas");
+        const canvas = document.createElement("canvas");
 
-            canvas.width = image.naturalWidth;
-            canvas.height = image.naturalHeight;
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
 
-            const context = canvas.getContext("2d");
+        const context = canvas.getContext("2d");
 
-            if (!context) {
-                throw new Error("Canvas indisponível.");
+        if (!context) {
+            URL.revokeObjectURL(url);
+            result.textContent = "Não foi possível converter.";
+            return;
+        }
+
+        context.drawImage(image, 0, 0);
+
+        canvas.toBlob(blob => {
+            URL.revokeObjectURL(url);
+
+            if (!blob) {
+                result.textContent = "Falha na conversão.";
+                return;
             }
 
-            context.drawImage(image, 0, 0);
+            const convertedURL = URL.createObjectURL(blob);
 
-            canvas.toBlob((blob) => {
-                URL.revokeObjectURL(imageURL);
+            result.innerHTML = "";
 
-                if (!blob) {
-                    result.textContent =
-                        "Não foi possível converter a imagem.";
-                    return;
-                }
+            const link = document.createElement("a");
+            link.href = convertedURL;
+            link.download = "imagem-convertida." + formats[format];
+            link.textContent = "Baixar imagem convertida";
 
-                const extension = {
-                    "image/png": "png",
-                    "image/jpeg": "jpg",
-                    "image/webp": "webp"
-                }[format];
+            const preview = document.createElement("img");
+            preview.src = convertedURL;
+            preview.alt = "Imagem convertida";
 
-                const convertedURL = URL.createObjectURL(blob);
+            Object.assign(preview.style, {
+                display: "block",
+                maxWidth: "100%",
+                maxHeight: "260px",
+                marginTop: "15px"
+            });
 
-                result.innerHTML = "";
-
-                const message = document.createElement("p");
-                message.textContent = "Imagem convertida com sucesso.";
-
-                const download = document.createElement("a");
-                download.href = convertedURL;
-                download.download = `imagem-convertida.${extension}`;
-                download.textContent = "Baixar imagem convertida";
-
-                const preview = document.createElement("img");
-                preview.src = convertedURL;
-                preview.alt = "Pré-visualização da imagem convertida";
-                preview.style.maxWidth = "100%";
-                preview.style.maxHeight = "260px";
-                preview.style.display = "block";
-                preview.style.marginTop = "15px";
-
-                result.append(message, download, preview);
-
-            }, format, format === "image/jpeg" ? 0.92 : undefined);
-
-        } catch (error) {
-            URL.revokeObjectURL(imageURL);
-            console.error(error);
-            result.textContent = "Erro ao converter a imagem.";
-        }
+            result.append(link, preview);
+        }, format, format === "image/jpeg" ? 0.92 : undefined);
     };
 
     image.onerror = () => {
-        URL.revokeObjectURL(imageURL);
-        result.textContent = "Não foi possível abrir esta imagem.";
+        URL.revokeObjectURL(url);
+        result.textContent = "Não foi possível abrir a imagem.";
     };
 
-    image.src = imageURL;
+    image.src = url;
 }
 
 $("#convertImage")?.addEventListener("click", convertImage);
 
-/* =========================================
-   GERENCIAMENTO DE PROJETOS
-========================================= */
+/* =====================================
+   PROJETOS
+===================================== */
 
 function getProjects() {
     try {
-        return JSON.parse(
-            localStorage.getItem(PROJECTS_KEY) || "[]"
-        );
+        return JSON.parse(localStorage.getItem(PROJECTS_KEY) || "[]");
     } catch {
         return [];
     }
 }
 
 function saveProjects(projects) {
-    localStorage.setItem(
-        PROJECTS_KEY,
-        JSON.stringify(projects)
-    );
+    localStorage.setItem(PROJECTS_KEY, JSON.stringify(projects));
 }
 
 function renderProjects() {
@@ -816,47 +709,53 @@ function renderProjects() {
 
     if (!list) return;
 
-    const projects = getProjects();
-
     list.innerHTML = "";
 
-    if (projects.length === 0) {
-        list.textContent = "Nenhum projeto criado ainda.";
+    const projects = getProjects();
+
+    if (!projects.length) {
+        list.textContent = "Nenhum projeto criado.";
         return;
     }
 
-    projects.forEach((project) => {
+    projects.forEach(project => {
         const item = document.createElement("div");
+        const name = document.createElement("span");
+        const open = document.createElement("button");
+        const remove = document.createElement("button");
+
         item.className = "project-item";
 
-        const name = document.createElement("span");
         name.textContent = project.name;
+        open.textContent = "Abrir";
+        remove.textContent = "Excluir";
 
-        const openButton = document.createElement("button");
-        openButton.type = "button";
-        openButton.textContent = "Abrir";
+        open.type = "button";
+        remove.type = "button";
 
-        openButton.addEventListener("click", () => {
+        open.addEventListener("click", () => {
             openProject(project.id);
         });
 
-        const deleteButton = document.createElement("button");
-        deleteButton.type = "button";
-        deleteButton.textContent = "Excluir";
+        remove.addEventListener("click", () => {
+            if (!confirm("Excluir este projeto?")) return;
 
-        deleteButton.addEventListener("click", () => {
-            deleteProject(project.id);
+            saveProjects(
+                getProjects().filter(p => p.id !== project.id)
+            );
+
+            renderProjects();
         });
 
-        item.append(name, openButton, deleteButton);
+        item.append(name, open, remove);
         list.appendChild(item);
     });
 }
 
 function createProject() {
-    const name = prompt("Qual será o nome do projeto?");
+    const name = prompt("Nome do projeto:");
 
-    if (!name || !name.trim()) return;
+    if (!name?.trim()) return;
 
     const projects = getProjects();
 
@@ -864,37 +763,30 @@ function createProject() {
         id: Date.now().toString(),
         name: name.trim(),
         code: starterCode.html,
-        language: "html",
-        createdAt: new Date().toISOString()
+        language: "html"
     };
 
     projects.push(project);
 
     saveProjects(projects);
     renderProjects();
-
     openProject(project.id);
 }
 
 function openProject(id) {
-    const project = getProjects().find(
-        (item) => item.id === id
-    );
+    const project = getProjects().find(p => p.id === id);
 
     if (!project) return;
 
     currentProject = project.id;
 
-    setEditorValue(project.code);
+    setCode(project.code);
 
     const languageSelect = $("#language");
 
     if (languageSelect) {
         languageSelect.value = project.language;
-
-        if (editor) {
-            changeEditorLanguage();
-        }
+        changeLanguage();
     }
 
     const filename = $("#fileName");
@@ -903,75 +795,27 @@ function openProject(id) {
         filename.value = project.name + ".html";
     }
 
-    const editorPage = document.querySelector(
-        '.nav-link[data-page="editor"]'
-    );
-
-    editorPage?.click();
-}
-
-function deleteProject(id) {
-    const confirmed = confirm(
-        "Deseja realmente excluir este projeto?"
-    );
-
-    if (!confirmed) return;
-
-    const projects = getProjects().filter(
-        (item) => item.id !== id
-    );
-
-    saveProjects(projects);
-    renderProjects();
+    openPage("editor");
 }
 
 $("#newProject")?.addEventListener("click", createProject);
 
-/* =========================================
-   SALVAR PROJETO ATUAL
-========================================= */
-
-function saveCurrentProject() {
-    if (!currentProject) {
-        saveCode();
-        return;
-    }
-
-    const projects = getProjects();
-
-    const project = projects.find(
-        (item) => item.id === currentProject
-    );
-
-    if (!project) {
-        saveCode();
-        return;
-    }
-
-    project.code = getEditorValue();
-    project.language = $("#language")?.value || "html";
-
-    saveProjects(projects);
-    localStorage.setItem(STORAGE_KEY, project.code);
-
-    updateEditorStatus("Projeto salvo neste navegador");
-}
-
-function initializeProjectSaving() {
-    const saveButton = $("#saveCode");
-
-    if (!saveButton) return;
-
-    saveButton.addEventListener("click", saveCurrentProject);
-}
-
-/* =========================================
+/* =====================================
    INICIALIZAÇÃO
-========================================= */
+===================================== */
 
-document.addEventListener("DOMContentLoaded", () => {
+function initializeNexus() {
     initializeNavigation();
     initializeMonaco();
     renderProjects();
-    initializeProjectSaving();
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener(
+        "DOMContentLoaded",
+        initializeNexus,
+        { once: true }
+    );
+} else {
+    initializeNexus();
+}
